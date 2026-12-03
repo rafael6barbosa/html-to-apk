@@ -1,21 +1,25 @@
 name: Convert HTML to APK
 
-on: push
+on:
+  push:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-      - uses: darkshredder/web-to-app-action@main
+      - name: Convert HTML to APK
+        uses: darkshredder/web-to-app-action@main
         with:
           build-folder-path: "build"
           app-name: "Chakra"
           output-folder-path: "my-apks"
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: Final-apks
           path: my-apks/
