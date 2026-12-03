@@ -1,0 +1,21 @@
+{
+  "name": "chakra-sadhana",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chakra Sadhana Android app built with Capacitor",
+  "scripts": {
+    "cap:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.0.0",
+    "@capacitor/core": "9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.0.0",
+    "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "tar": "^8.1.0"
+  }
+}
