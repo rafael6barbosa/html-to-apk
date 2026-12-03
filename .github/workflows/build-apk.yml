@@ -1,0 +1,21 @@
+name: HTML to APK
+
+on: push
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v2
+
+      - uses: darkshredder/web-to-app-action@main
+        with:
+          build-folder-path: "."
+          app-name: "Chakra"
+          output-folder-path: "my-apks"
+
+      - uses: actions/upload-artifact@v2
+        with:
+          name: Final-apks
+          path: my-apks/
