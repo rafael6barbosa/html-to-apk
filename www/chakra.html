@@ -584,15 +584,18 @@
     }
 
     .nav-icon {
-      font-size: 1.65rem;
-      line-height: 1;
+      display: block;
+      width: 1.65rem;
+      height: 1.65rem;
+      object-fit: contain;
     }
 
     .chakra-icon {
       width: 42px;
       height: 42px;
       flex: 0 0 42px;
-      filter: drop-shadow(0 2px 6px color-mix(in srgb, currentColor 28%, transparent));
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.18));
     }
 
     .nav-btn.active {
@@ -726,19 +729,19 @@
 
     <nav class="bottom-nav" aria-label="Navegação principal">
       <button type="button" class="nav-btn active" data-tab="home" id="nav-home">
-        <span class="nav-icon" aria-hidden="true">🏠</span>
+        <img class="nav-icon" src="https://raw.githubusercontent.com/rafael6barbosa/chakra-sadhana-app/main/icones/home.svg" onerror="this.onerror=null;this.src='icones/home.svg'" alt="" aria-hidden="true" />
         <span>Início</span>
       </button>
       <button type="button" class="nav-btn" data-tab="chakras" id="nav-chakras">
-        <span class="nav-icon" aria-hidden="true">🌸</span>
+        <img class="nav-icon" src="https://raw.githubusercontent.com/rafael6barbosa/chakra-sadhana-app/main/icones/chakras.svg" onerror="this.onerror=null;this.src='icones/chakras.svg'" alt="" aria-hidden="true" />
         <span>Chakras</span>
       </button>
       <button type="button" class="nav-btn" data-tab="journey" id="nav-journey">
-        <span class="nav-icon" aria-hidden="true">🧭</span>
+        <img class="nav-icon" src="https://raw.githubusercontent.com/rafael6barbosa/chakra-sadhana-app/main/icones/journey.svg" onerror="this.onerror=null;this.src='icones/journey.svg'" alt="" aria-hidden="true" />
         <span>Jornada</span>
       </button>
       <button type="button" class="nav-btn" data-tab="meditation" id="nav-meditation">
-        <span class="nav-icon" aria-hidden="true">∞</span>
+        <img class="nav-icon" src="https://raw.githubusercontent.com/rafael6barbosa/chakra-sadhana-app/main/icones/meditation.svg" onerror="this.onerror=null;this.src='icones/meditation.svg'" alt="" aria-hidden="true" />
         <span>Meditação</span>
       </button>
     </nav>
@@ -1383,7 +1386,6 @@
       const CHAKRAS_CATALOG = [
         {
           id: 1,
-          iconPetals: 4,
           name: "Root Chakra",
           ptName: "Chakra Raiz",
           sanskrit: "Muladhara",
@@ -1423,7 +1425,6 @@
         },
         {
           id: 2,
-          iconPetals: 6,
           name: "Sacral Chakra",
           ptName: "Chakra Sacral",
           sanskrit: "Svadhisthana",
@@ -1463,7 +1464,6 @@
         },
         {
           id: 3,
-          iconPetals: 10,
           name: "Solar Plexus Chakra",
           ptName: "Chakra do Plexo Solar",
           sanskrit: "Manipura",
@@ -1503,7 +1503,6 @@
         },
         {
           id: 4,
-          iconPetals: 12,
           name: "Heart Chakra",
           ptName: "Chakra Cardíaco",
           sanskrit: "Anahata",
@@ -1543,7 +1542,6 @@
         },
         {
           id: 5,
-          iconPetals: 16,
           name: "Throat Chakra",
           ptName: "Chakra Laríngeo",
           sanskrit: "Vishuddha",
@@ -1583,7 +1581,6 @@
         },
         {
           id: 6,
-          iconPetals: 2,
           name: "Third Eye Chakra",
           ptName: "Chakra Frontal / Terceiro Olho",
           sanskrit: "Ajna",
@@ -1623,7 +1620,6 @@
         },
         {
           id: 7,
-          iconPetals: 24,
           name: "Crown Chakra",
           ptName: "Chakra Coronário",
           sanskrit: "Sahasrara",
@@ -1667,12 +1663,10 @@
         return state.language === "en" ? chakra.name : chakra.ptName;
       }
 
+      const ICON_ASSET_BASE = "https://raw.githubusercontent.com/rafael6barbosa/chakra-sadhana-app/main/icones/";
+
       function renderChakraIcon(chakra) {
-        const petals = Array.from({ length: chakra.iconPetals }, (_, index) => {
-          const angle = (360 / chakra.iconPetals) * index;
-          return `<ellipse cx="50" cy="29" rx="7" ry="19" transform="rotate(${angle} 50 50)" opacity="0.82" />`;
-        }).join("");
-        return `<svg class="chakra-icon" viewBox="0 0 100 100" style="color:${chakra.color};" aria-hidden="true" focusable="false"><g fill="${chakra.color}">${petals}<circle cx="50" cy="50" r="13" opacity="0.96" /><circle cx="50" cy="50" r="5" fill="var(--bg-card)" /></g></svg>`;
+        return `<img class="chakra-icon" src="${ICON_ASSET_BASE}chakra_${chakra.id}.svg" onerror="this.onerror=null;this.src='icones/chakra_${chakra.id}.svg'" alt="" aria-hidden="true" loading="lazy" decoding="async" />`;
       }
 
       // Rituais por turno. Para criar um novo: { id único, title, desc } — o id é a chave gravada no histórico.
