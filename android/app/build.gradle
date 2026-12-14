@@ -6,15 +6,34 @@ def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
 def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+def webRootDir = new File(rootProject.projectDir.parentFile, 'www')
+def webEntryFile = new File(webRootDir, 'index.html')
+def customLauncherIconFile = [
+    'icon.png', 'icone.png',
+    'icon.jpg', 'icone.jpg',
+    'icon.jpeg', 'icone.jpeg',
+    'icon.webp', 'icone.webp'
+].collect { new File(webRootDir, it) }.find { it.isFile() }
+def launcherIconResource = customLauncherIconFile ? '@drawable/ic_launcher_custom' : '@mipmap/ic_launcher'
+def launcherRoundIconResource = customLauncherIconFile ? '@drawable/ic_launcher_custom' : '@mipmap/ic_launcher_round'
+def generatedLauncherResDir = layout.buildDirectory.dir('generated/res/customLauncherIcon')
+def apkFileName = webEntryFile.name.replaceFirst(/(?i)\.html$/, '.apk')
 
 android {
     namespace = "com.chakrasadhana.app"
     compileSdk = rootProject.ext.compileSdkVersion
+    sourceSets {
+        main.res.srcDir(generatedLauncherResDir)
+    }
     defaultConfig {
         applicationId "com.chakrasadhana.app"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"
+        manifestPlaceholders = [
+            launcherIcon: launcherIconResource,
+            launcherRoundIcon: launcherRoundIconResource
+        ]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -27,6 +46,79 @@ android {
             signingConfig signingConfigs.debug
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+def prepareCustomLauncherIcon = tasks.register('prepareCustomLauncherIcon') {
+    if (customLauncherIconFile) {
+        inputs.file(customLauncherIconFile)
+    }
+    outputs.dir(generatedLauncherResDir)
+
+    doLast {
+        def iconResourceDir = new File(generatedLauncherResDir.get().asFile, 'drawable-nodpi')
+        if (iconResourceDir.exists()) {
+            iconResourceDir.listFiles()
+                ?.findAll { it.name.startsWith('ic_launcher_custom.') }
+                ?.each {
+                    if (!it.delete()) {
+                        throw new GradleException("Could not remove stale launcher icon: ${it}")
+                    }
+                }
+        }
+
+        if (customLauncherIconFile) {
+            if (!iconResourceDir.exists() && !iconResourceDir.mkdirs()) {
+                throw new GradleException("Could not create launcher icon resource directory: ${iconResourceDir}")
+            }
+
+            def extension = customLauncherIconFile.name.substring(customLauncherIconFile.name.lastIndexOf('.') + 1).toLowerCase()
+            if (extension == 'jpeg') {
+                extension = 'jpg'
+            }
+            project.copy {
+                from customLauncherIconFile
+                into iconResourceDir
+                rename { "ic_launcher_custom.${extension}" }
+            }
+        }
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn(prepareCustomLauncherIcon)
+}
+
+tasks.register('renameReleaseApk') {
+    group = 'build'
+    description = 'Builds the release APK and names it after www/index.html.'
+    dependsOn('assembleRelease')
+    inputs.file(webEntryFile)
+    inputs.property('launcherIconResource', launcherIconResource)
+    if (customLauncherIconFile) {
+        inputs.file(customLauncherIconFile)
+    }
+    outputs.file(layout.buildDirectory.file("outputs/apk/release/${apkFileName}"))
+    // This task moves assembleRelease's output, so it must run for every build.
+    outputs.upToDateWhen { false }
+
+    doLast {
+        if (!webEntryFile.isFile()) {
+            throw new GradleException("Web entry file not found: ${webEntryFile}")
+        }
+
+        def releaseDir = layout.buildDirectory.dir('outputs/apk/release').get().asFile
+        def sourceApk = new File(releaseDir, 'app-release.apk')
+        def destinationApk = new File(releaseDir, apkFileName)
+        if (!sourceApk.isFile()) {
+            throw new GradleException("Release APK not found: ${sourceApk}")
+        }
+        if (destinationApk.exists() && !destinationApk.delete()) {
+            throw new GradleException("Could not replace APK: ${destinationApk}")
+        }
+        if (!sourceApk.renameTo(destinationApk)) {
+            throw new GradleException("Could not rename APK to: ${destinationApk}")
         }
     }
 }

@@ -54,7 +54,7 @@ O workflow está em `.github/workflows/build-apk.yml` e:
 3. Configura Node.js 24 e Java Temurin 21.
 4. Instala as dependências com `npm ci`.
 5. Sincroniza o projeto Android com `npx cap sync android`.
-6. Compila o tipo Release com `./gradlew --no-daemon assembleRelease`.
+6. Compila o tipo Release e renomeia o APK com `./gradlew --no-daemon :app:renameReleaseApk`.
 7. Publica o APK como artifact chamado `chakra-sadhana-apk`.
 
 Para iniciar manualmente:
@@ -67,10 +67,10 @@ O `iniciar.bat` automatiza a abertura dessa página. Se o GitHub CLI (`gh`) esti
 
 ### Localização do APK
 
-Dentro do artifact baixado, o APK é produzido originalmente em:
+O APK fica dentro do artifact baixado. Como a entrada web é `www/index.html`, o arquivo gerado se chama `index.apk`:
 
 ```text
-android/app/build/outputs/apk/release/
+android/app/build/outputs/apk/release/index.apk
 ```
 
 ## 5. Build local opcional
@@ -88,10 +88,14 @@ Na raiz do projeto, execute:
 npm ci
 npx cap sync android
 cd android
-.\gradlew.bat --no-daemon assembleRelease
+.\gradlew.bat --no-daemon :app:renameReleaseApk
 ```
 
-O APK local será gerado em `android/app/build/outputs/apk/release/`. O primeiro build do Gradle pode baixar componentes necessários e, portanto, requer conexão com a internet.
+O APK local será gerado em `android/app/build/outputs/apk/release/index.apk`, usando o nome-base do HTML de entrada. O primeiro build do Gradle pode baixar componentes necessários e, portanto, requer conexão com a internet.
+
+### Ícone do aplicativo
+
+O build procura na raiz de `www/` um arquivo chamado `icon` ou `icone` com extensão `.png`, `.jpg`, `.jpeg` ou `.webp` (por exemplo, `www/icon.png`). Se encontrar um, usa-o como ícone do APK. Se não encontrar, mantém os ícones Android já existentes em `android/app/src/main/res/`. A detecção é feita pelo Gradle tanto no build local quanto no GitHub Actions.
 
 ## 6. Atualizar o conteúdo do aplicativo
 
@@ -113,7 +117,7 @@ O build `release` em `android/app/build.gradle` usa `signingConfigs.debug`. Isso
 - **Alterações não aparecem no APK:** confirme que foram enviadas ao GitHub antes de iniciar o workflow e verifique a branch da execução.
 - **A sincronização local está desatualizada:** execute `npx cap sync android` após alterar o conteúdo web.
 - **O workflow falha:** abra a execução em **Actions** e consulte os logs da etapa com erro. Confirme especialmente dependências, configuração do Gradle e disponibilidade do SDK Android exigido.
-- **O APK não é encontrado no artifact:** verifique se a etapa `assembleRelease` terminou com sucesso e se o caminho de saída corresponde ao configurado no workflow.
+- **O APK não é encontrado no artifact:** verifique se a etapa `:app:renameReleaseApk` terminou com sucesso e se o caminho de saída corresponde ao configurado no workflow.
 
 ## 9. Arquivos de referência
 
