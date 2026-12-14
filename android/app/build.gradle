@@ -7,13 +7,29 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 def webRootDir = new File(rootProject.projectDir.parentFile, 'www')
-def webEntryFile = new File(webRootDir, 'index.html')
-def customLauncherIconFile = [
-    'icon.png', 'icone.png',
-    'icon.jpg', 'icone.jpg',
-    'icon.jpeg', 'icone.jpeg',
-    'icon.webp', 'icone.webp'
-].collect { new File(webRootDir, it) }.find { it.isFile() }
+def sourceHtmlFiles = (webRootDir.listFiles() ?: []).findAll {
+    it.isFile() && it.name.toLowerCase().endsWith('.html') && !it.name.equalsIgnoreCase('index.html')
+}
+if (sourceHtmlFiles.size() > 1) {
+    throw new GradleException("More than one source HTML file was found in ${webRootDir}.")
+}
+def webEntryFile = sourceHtmlFiles ? sourceHtmlFiles.first() : new File(webRootDir, 'index.html')
+def supportedLauncherIconExtensions = ['png', 'jpg', 'jpeg', 'webp']
+def imageFiles = (webRootDir.listFiles() ?: []).findAll {
+    if (!it.isFile() || !it.name.contains('.')) {
+        return false
+    }
+    def extension = it.name.substring(it.name.lastIndexOf('.') + 1).toLowerCase()
+    supportedLauncherIconExtensions.contains(extension)
+}
+def namedIconFiles = imageFiles.findAll {
+    def baseName = it.name.substring(0, it.name.lastIndexOf('.')).toLowerCase()
+    ['icon', 'icone'].contains(baseName)
+}
+if (namedIconFiles.size() > 1 || (namedIconFiles.isEmpty() && imageFiles.size() > 1)) {
+    throw new GradleException("Multiple image files were found in ${webRootDir}. Name the app icon icon.* or icone.*.")
+}
+def customLauncherIconFile = namedIconFiles ? namedIconFiles.first() : imageFiles ? imageFiles.first() : null
 def launcherIconResource = customLauncherIconFile ? '@drawable/ic_launcher_custom' : '@mipmap/ic_launcher'
 def launcherRoundIconResource = customLauncherIconFile ? '@drawable/ic_launcher_custom' : '@mipmap/ic_launcher_round'
 def generatedLauncherResDir = layout.buildDirectory.dir('generated/res/customLauncherIcon')
@@ -92,7 +108,7 @@ tasks.named('preBuild').configure {
 
 tasks.register('renameReleaseApk') {
     group = 'build'
-    description = 'Builds the release APK and names it after www/index.html.'
+    description = 'Builds the release APK and names it after the source HTML in www.'
     dependsOn('assembleRelease')
     inputs.file(webEntryFile)
     inputs.property('launcherIconResource', launcherIconResource)

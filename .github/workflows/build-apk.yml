@@ -31,8 +31,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Sync Capacitor Android project
-        run: npx cap sync android
+      - name: Prepare web entry and sync Capacitor
+        run: npm run cap:sync
 
       - name: Build release APK
         run: |

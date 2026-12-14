@@ -2,7 +2,7 @@
 
 ## 1. Visão geral
 
-Este projeto empacota o aplicativo web Chakra Sadhana em um aplicativo Android usando Capacitor. A interface e a lógica do app estão em `www/index.html`; não há etapa separada de compilação de frontend. O Capacitor copia esse conteúdo para o projeto Android, que é compilado pelo Gradle.
+Este projeto empacota o aplicativo web Chakra Sadhana em um aplicativo Android usando Capacitor. O HTML de origem está em `www/chakra.html`; antes da sincronização, `scripts/prepare-web-entry.mjs` copia o único HTML de origem em `www/` para `www/index.html`, ponto de entrada exigido pelo Capacitor. O nome original é preservado para nomear o APK. Não há etapa separada de compilação de frontend.
 
 O fluxo recomendado neste repositório é o GitHub Actions. A compilação acontece em um runner Ubuntu, que instala Node.js e Java. Node.js, npm e Java não precisam estar no `PATH` do Windows para esse fluxo.
 
@@ -11,7 +11,11 @@ O fluxo recomendado neste repositório é o GitHub Actions. A compilação acont
 ```text
 .
 ├── www/
-│   └── index.html                 # Interface e lógica web do aplicativo
+│   ├── chakra.html                # HTML de origem do aplicativo
+│   ├── chakra.png                 # Ícone personalizado
+│   └── index.html                 # Entrada gerada para o Capacitor (ignorada pelo Git)
+├── scripts/
+│   └── prepare-web-entry.mjs      # Prepara www/index.html para o Capacitor
 ├── android/
 │   ├── app/
 │   │   ├── build.gradle           # Configuração do app Android
@@ -26,7 +30,7 @@ O fluxo recomendado neste repositório é o GitHub Actions. A compilação acont
 └── iniciar.bat                     # Abre ou dispara o workflow do GitHub
 ```
 
-Arquivos gerados, como `node_modules/`, `android/.gradle/` e o APK em `android/app/build/`, são ignorados pelo Git.
+Arquivos gerados, como `www/index.html`, `node_modules/`, `android/.gradle/` e o APK em `android/app/build/`, são ignorados pelo Git.
 
 ## 3. Tecnologias e configurações
 
@@ -53,7 +57,7 @@ O workflow está em `.github/workflows/build-apk.yml` e:
 2. Usa `ubuntu-latest`.
 3. Configura Node.js 24 e Java Temurin 21.
 4. Instala as dependências com `npm ci`.
-5. Sincroniza o projeto Android com `npx cap sync android`.
+5. Prepara `www/index.html` a partir do HTML de origem e sincroniza o Capacitor com `npm run cap:sync`.
 6. Compila o tipo Release e renomeia o APK com `./gradlew --no-daemon :app:renameReleaseApk`.
 7. Publica o APK como artifact chamado `chakra-sadhana-apk`.
 
@@ -67,10 +71,10 @@ O `iniciar.bat` automatiza a abertura dessa página. Se o GitHub CLI (`gh`) esti
 
 ### Localização do APK
 
-O APK fica dentro do artifact baixado. Como a entrada web é `www/index.html`, o arquivo gerado se chama `index.apk`:
+O APK fica dentro do artifact baixado. O nome usa o nome-base do HTML de origem em `www/`; neste projeto, `chakra.html` gera `chakra.apk`. Se o arquivo HTML for renomeado, o nome do APK acompanha essa alteração:
 
 ```text
-android/app/build/outputs/apk/release/index.apk
+android/app/build/outputs/apk/release/chakra.apk
 ```
 
 ## 5. Build local opcional
@@ -86,21 +90,21 @@ Na raiz do projeto, execute:
 
 ```powershell
 npm ci
-npx cap sync android
+npm run cap:sync
 cd android
 .\gradlew.bat --no-daemon :app:renameReleaseApk
 ```
 
-O APK local será gerado em `android/app/build/outputs/apk/release/index.apk`, usando o nome-base do HTML de entrada. O primeiro build do Gradle pode baixar componentes necessários e, portanto, requer conexão com a internet.
+O comando `cap:sync` copia o único HTML de origem que não se chama `index.html` para `www/index.html`, exigido pelo Capacitor. O arquivo original é preservado. O APK local será gerado em `android/app/build/outputs/apk/release/chakra.apk`. O primeiro build do Gradle pode baixar componentes necessários e, portanto, requer conexão com a internet.
 
 ### Ícone do aplicativo
 
-O build procura na raiz de `www/` um arquivo chamado `icon` ou `icone` com extensão `.png`, `.jpg`, `.jpeg` ou `.webp` (por exemplo, `www/icon.png`). Se encontrar um, usa-o como ícone do APK. Se não encontrar, mantém os ícones Android já existentes em `android/app/src/main/res/`. A detecção é feita pelo Gradle tanto no build local quanto no GitHub Actions.
+O build aceita imagens `.png`, `.jpg`, `.jpeg` ou `.webp` em `www/`. Se existir um arquivo chamado `icon.*` ou `icone.*`, ele será usado como ícone. Caso contrário, um único arquivo de imagem na pasta é detectado automaticamente; neste projeto, esse arquivo é `chakra.png`. Se houver várias imagens sem um nome `icon`/`icone`, o build para com uma mensagem para evitar escolher o ícone errado. Sem imagens compatíveis, mantém os ícones Android existentes.
 
 ## 6. Atualizar o conteúdo do aplicativo
 
-1. Edite `www/index.html`.
-2. Para um build local, execute novamente `npx cap sync android` antes do Gradle.
+1. Edite o HTML de origem em `www/` (atualmente `www/chakra.html`).
+2. Para um build local, execute novamente `npm run cap:sync` antes do Gradle.
 3. Para um build no GitHub, envie as alterações ao repositório. O workflow executa a sincronização automaticamente.
 
 `capacitor.config.ts` define `webDir: 'www'`, o identificador `appId` e o nome `appName`. Se o identificador do aplicativo mudar, mantenha-o consistente com `applicationId` em `android/app/build.gradle` e com os recursos Android relacionados.
@@ -115,7 +119,9 @@ O build `release` em `android/app/build.gradle` usa `signingConfigs.debug`. Isso
 
 - **O `.bat` não encontra Node.js:** isso não impede o build pelo GitHub Actions; Node e Java são instalados no runner. O script abre a página do workflow quando o GitHub CLI não está disponível ou autenticado.
 - **Alterações não aparecem no APK:** confirme que foram enviadas ao GitHub antes de iniciar o workflow e verifique a branch da execução.
-- **A sincronização local está desatualizada:** execute `npx cap sync android` após alterar o conteúdo web.
+- **O Capacitor informa que falta `www/index.html`:** use `npm run cap:sync`, que prepara o arquivo de entrada a partir do HTML de origem antes de sincronizar.
+- **Há mais de um HTML de origem em `www/`:** mantenha um único arquivo HTML principal além de `index.html`; o script interrompe a sincronização para evitar escolher o arquivo errado.
+- **Há várias imagens em `www/`:** nomeie a imagem desejada `icon.png`/`icone.png` (ou use outra extensão compatível). O build não escolhe arbitrariamente entre várias imagens.
 - **O workflow falha:** abra a execução em **Actions** e consulte os logs da etapa com erro. Confirme especialmente dependências, configuração do Gradle e disponibilidade do SDK Android exigido.
 - **O APK não é encontrado no artifact:** verifique se a etapa `:app:renameReleaseApk` terminou com sucesso e se o caminho de saída corresponde ao configurado no workflow.
 

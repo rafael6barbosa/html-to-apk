@@ -3,3 +3,4 @@ android/.gradle/
 android/local.properties
 android/app/build/
 android/build/
+/www/index.html

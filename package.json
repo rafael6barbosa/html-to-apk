@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Chakra Sadhana Android app built with Capacitor",
   "scripts": {
-    "cap:sync": "cap sync android"
+    "cap:sync": "node scripts/prepare-web-entry.mjs && cap sync android"
   },
   "dependencies": {
     "@capacitor/android": "9.0.0",
