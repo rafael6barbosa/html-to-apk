@@ -1733,22 +1733,23 @@
         { text: "Observe a respiração sem forçar; o ritmo natural restaura o centro.", author: "Atenção Plena" }
       ];
 
-      // Arquivos locais de paisagem sonora (coloque-os junto às gravações em /files).
+      // Áudios hospedados na mesma pasta do repositório, para funcionar também em WebViews de APK.
+      const AUDIO_ASSET_BASE = "https://raw.githubusercontent.com/rafael6barbosa/chakra-sadhana-app/main/files/";
       const SOUNDTRACKS = [
-        { id: "ocean", name: "Ondas do mar", label: "Ondas suaves", file: "files/freesound_community-sea-wave-34088.mp3" },
-        { id: "bowls", name: "Tigela tibetana", label: "Harmônicos", file: "files/freesound_community-tibetan-bowl-26240.mp3" },
-        { id: "hum", name: "Zumbido de motor grave", label: "Tom contínuo", file: "files/freesound_community-low-engine-hum-72529.mp3" },
-        { id: "rain", name: "Chuva de inverno na floresta", label: "Chuva na floresta", file: "files/fxprosound-winter-rain-in-oak-forest-loop-185672.mp3" }
+        { id: "ocean", name: "Ondas do mar", label: "Ondas suaves", file: `${AUDIO_ASSET_BASE}freesound_community-sea-wave-34088.mp3` },
+        { id: "bowls", name: "Tigela tibetana", label: "Harmônicos", file: `${AUDIO_ASSET_BASE}freesound_community-tibetan-bowl-26240.mp3` },
+        { id: "hum", name: "Zumbido de motor grave", label: "Tom contínuo", file: `${AUDIO_ASSET_BASE}freesound_community-low-engine-hum-72529.mp3` },
+        { id: "rain", name: "Chuva de inverno na floresta", label: "Chuva na floresta", file: `${AUDIO_ASSET_BASE}fxprosound-winter-rain-in-oak-forest-loop-185672.mp3` }
       ];
 
       const CHAKRA_RECORDINGS = {
-        1: "https://raw.githubusercontent.com/rafael6barbosa/chakra-sadhana-app/main/files/Chakra_1_Raiz.mp3",
-        2: "https://raw.githubusercontent.com/rafael6barbosa/chakra-sadhana-app/main/files/Chakra_2_Sacral.mp3",
-        3: "https://raw.githubusercontent.com/rafael6barbosa/chakra-sadhana-app/main/files/Chakra_3_Plexo_Solar.mp3",
-        4: "https://raw.githubusercontent.com/rafael6barbosa/chakra-sadhana-app/main/files/Chakra_4_Coracao.mp3",
-        5: "https://raw.githubusercontent.com/rafael6barbosa/chakra-sadhana-app/main/files/Chakra_5_Garganta.mp3",
-        6: "https://raw.githubusercontent.com/rafael6barbosa/chakra-sadhana-app/main/files/Chakra_6_Terceiro_Olho.mp3",
-        7: "https://raw.githubusercontent.com/rafael6barbosa/chakra-sadhana-app/main/files/Chakra_7_Coroa.mp3"
+        1: `${AUDIO_ASSET_BASE}Chakra_1_Raiz.mp3`,
+        2: `${AUDIO_ASSET_BASE}Chakra_2_Sacral.mp3`,
+        3: `${AUDIO_ASSET_BASE}Chakra_3_Plexo_Solar.mp3`,
+        4: `${AUDIO_ASSET_BASE}Chakra_4_Coracao.mp3`,
+        5: `${AUDIO_ASSET_BASE}Chakra_5_Garganta.mp3`,
+        6: `${AUDIO_ASSET_BASE}Chakra_6_Terceiro_Olho.mp3`,
+        7: `${AUDIO_ASSET_BASE}Chakra_7_Coroa.mp3`
       };
 
       /* ============================================================
@@ -2183,16 +2184,19 @@
             showToast("Não foi possível carregar esta paisagem sonora. Confira o arquivo na pasta files.");
           };
           this.ambientAudio = audio;
+          this.activeAmbientId = trackId;
+          renderApp();
           try {
             await audio.play();
           } catch (err) {
+            if (this.ambientAudio !== audio) return;
             this.stopAmbient();
+            renderApp();
             showToast("Não foi possível reproduzir esta paisagem sonora. Confira o arquivo na pasta files.");
             return;
           }
 
-          this.activeAmbientId = trackId;
-          renderApp();
+          if (this.ambientAudio !== audio) return;
           showToast("Reproduzindo som ambiente.");
         },
         async playTone(freqHz, durationSec = 1.2) {
