@@ -583,6 +583,18 @@
       border-radius: var(--radius-sm);
     }
 
+    .nav-icon {
+      font-size: 1.65rem;
+      line-height: 1;
+    }
+
+    .chakra-icon {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      filter: drop-shadow(0 2px 6px color-mix(in srgb, currentColor 28%, transparent));
+    }
+
     .nav-btn.active {
       color: var(--text-primary);
       background: var(--accent-soft);
@@ -701,6 +713,7 @@
       </div>
       <div class="header-actions">
         <span class="energy-badge" id="globalEnergyBadge">0%</span>
+        <button type="button" class="btn btn-sm" id="languageToggleBtn" title="Mudar idioma / Change language" aria-label="Mudar idioma / Change language">EN</button>
         <button type="button" class="btn btn-sm" id="themeToggleBtn" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">☀️</button>
         <button type="button" class="btn btn-sm" id="scaleToggleBtn" title="Alternar escala de frequência">396–963 Hz</button>
         <button type="button" class="btn btn-sm" id="exportJsonBtn" title="Exportar backup em JSON">Exportar</button>
@@ -713,20 +726,20 @@
 
     <nav class="bottom-nav" aria-label="Navegação principal">
       <button type="button" class="nav-btn active" data-tab="home" id="nav-home">
-        <span>🏠</span>
-        <span>Home</span>
+        <span class="nav-icon" aria-hidden="true">🏠</span>
+        <span>Início</span>
       </button>
       <button type="button" class="nav-btn" data-tab="chakras" id="nav-chakras">
-        <span>🌸</span>
+        <span class="nav-icon" aria-hidden="true">🌸</span>
         <span>Chakras</span>
       </button>
       <button type="button" class="nav-btn" data-tab="journey" id="nav-journey">
-        <span>🧭</span>
-        <span>Journey</span>
+        <span class="nav-icon" aria-hidden="true">🧭</span>
+        <span>Jornada</span>
       </button>
       <button type="button" class="nav-btn" data-tab="meditation" id="nav-meditation">
-        <span>∞</span>
-        <span>Meditation</span>
+        <span class="nav-icon" aria-hidden="true">∞</span>
+        <span>Meditação</span>
       </button>
     </nav>
   </div>
@@ -756,6 +769,579 @@
       const STORAGE_KEY = "chakra_sadhana_v2";
       let memoryFallbackState = null;
 
+      const LOCALE_PAIRS = [
+        ["Prática diária e harmonia energética", "Daily practice and energetic balance"],
+        ["Mudar idioma / Change language", "Switch language / Mudar idioma"],
+        ["Alternar tema claro/escuro", "Toggle light/dark theme"],
+        ["Alternar escala de frequência", "Toggle frequency scale"],
+        ["Exportar backup em JSON", "Export JSON backup"],
+        ["Importar backup em JSON", "Import JSON backup"],
+        ["Exportar", "Export"],
+        ["Importar", "Import"],
+        ["Início", "Home"],
+        ["Jornada", "Journey"],
+        ["Meditação", "Meditation"],
+        ["Navegação principal", "Main navigation"],
+        ["Fechar", "Close"],
+        ["DESAFIO ATIVO", "ACTIVE CHALLENGE"],
+        ["Foco do Dia:", "Today's Focus:"],
+        ["Dia ", "Day "],
+        [" concluído", " complete"],
+        ["dias", "days"],
+        ["Sequência diária", "Day Streak"],
+        ["Melhor sequência", "Best Streak"],
+        ["Minutos", "Minutes"],
+        ["Sessões", "Sessions"],
+        ["Rituais diários de Sadhana", "Daily Sadhana Rituals"],
+        ["Marque os rituais concluídos no turno selecionado.", "Mark the rituals completed during the selected period."],
+        ["Manhã", "Morning"],
+        ["Noite", "Evening"],
+        ["AFIRMAÇÃO DO DIA", "DAILY AFFIRMATION"],
+        ["Compartilhar / Copiar Intenção", "Share / Copy Intention"],
+        ["Paisagens sonoras", "Ambient Soundscapes"],
+        ["Ritmo semanal", "Weekly Momentum"],
+        ["Prática recente", "Recent Practice"],
+        ["Toque para novo insight", "Tap for a new insight"],
+        ["Nível atual:", "Current level:"],
+        ["Tempo:", "Duration:"],
+        ["FREQ:", "FREQ:"],
+        ["ELEMENTO:", "ELEMENT:"],
+        ["GLÂNDULA:", "GLAND:"],
+        ["MANTRA:", "MANTRA:"],
+        ["Iniciar Meditação", "Start Meditation"],
+        ["Ficha & Afirmações", "Details & Affirmations"],
+        ["Aterramento", "Grounding"],
+        ["Respiração", "Breathing"],
+        ["Visualização", "Visualization"],
+        ["Mantra", "Mantra"],
+        ["Integração", "Integration"],
+        ["Abertura", "Opening"],
+        ["Postura", "Posture"],
+        ["Acolhimento", "Acceptance"],
+        ["Relaxamento", "Relaxation"],
+        ["Centramento", "Centering"],
+        ["Elevação", "Elevation"],
+        ["Explore seus chakras", "Explore Your Chakras"],
+        ["Como você está se sentindo hoje? Selecione um modo para explorar centros, fluxo energético e afirmações.", "How are you feeling today? Choose a view to explore the energy centers, their flow, and affirmations."],
+        ["Cartões", "Cards"],
+        ["Diagrama", "Diagram"],
+        ["Linha do tempo e questionário", "Timeline & Quiz"],
+        ["Nadi Sushumna e eixo da coluna", "Sushumna Nadi & Spinal Axis"],
+        ["Ida (fluxo calmo/lunar) • Pingala (fluxo ativo/solar) • Canal central Sushumna", "Ida (calm/lunar flow) • Pingala (active/solar flow) • Central Sushumna channel"],
+        ["↑ Ascender (1→7)", "↑ Ascend (1→7)"],
+        ["↓ Aterrar (7→1)", "↓ Ground (7→1)"],
+        ["Centros inferiores 1–3", "Lower 1-3"],
+        ["Encontre seu chakra bloqueado", "Find Your Blocked Chakra"],
+        ["Responda ao diagnóstico rápido de 14 itens para recalcular o nível e o status de cada chakra.", "Answer the 14-question check-in to update each chakra's level and status."],
+        ["Iniciar Teste Diagnóstico (2 min)", "Start Chakra Check-in (2 min)"],
+        ["Linha do tempo dos chakras", "Chakra Timeline"],
+        ["Etapa ", "Stage "],
+        ["Abrir Detalhes & Afirmações →", "Open Details & Affirmations →"],
+        ["Ver", "View"],
+        ["Foco do Dia:", "Today's Focus:"],
+        ["Dia ", "Day "],
+        ["de ", "of "],
+        [" concluído", " complete"],
+        ["Métricas de prática meditativa, equilíbrio energético e trilhas estruturadas (", "Meditation practice, energy balance, and structured paths ("],
+        [" despertos).", " awakened)."],
+        ["Mapa de equilíbrio energético e progresso dos chakras", "Energy Balance Map & Chakra Progress"],
+        ["MIN • ", "MIN • "],
+        [" SESSÕES", " SESSIONS"],
+        ["Mapa mensal de práticas", "Monthly Practice Heatmap"],
+        ["Distribuição de minutos praticados ao longo do mês.", "Minutes practiced throughout the month."],
+        ["Marcos espirituais e conquistas (", "Spiritual Milestones & Badges ("],
+        [" desbloqueadas)", " Unlocked)"],
+        ["Desbloqueada", "Unlocked"],
+        ["Desafios de Sadhana", "Sadhana Challenges"],
+        ["Selecionar Desafio", "Choose Challenge"],
+        ["Desafio Ativo", "Active Challenge"],
+        ["Trilha de aprendizado de 30 dias", "30-Day Learning Path"],
+        ["Meditação — escolha um chakra", "Meditation — Choose a Chakra"],
+        ["Escolha o chakra e a duração para iniciar a meditação com sua gravação e instruções correspondentes.", "Choose a chakra and duration to begin a meditation with its matching recording and guidance."],
+        ["LOCALIZAÇÃO:", "LOCATION:"],
+        ["Qualidades em equilíbrio", "Balanced Traits"],
+        ["Sintomas físicos e desequilíbrio", "Physical Symptoms & Imbalance"],
+        ["✨ Afirmações para cultivar equilíbrio", "✨ Healing Affirmations"],
+        ["Frase ", "Affirmation "],
+        [" afirmadas", " confirmed"],
+        ["✓ Afirmada", "✓ Affirmed"],
+        ["Afirmar Intenção", "Affirm Intention"],
+        ["← Anterior", "← Previous"],
+        ["Próxima →", "Next →"],
+        ["Desafio diário de equilíbrio (2 min)", "Daily Balance Challenge (2 min)"],
+        ["Iniciar 2 min", "Start 2 min"],
+        ["Diário de reflexão", "Zen Journal"],
+        ["Escreva sua reflexão aqui...", "Write your reflection here..."],
+        ["Salvar reflexão", "Save Reflection"],
+        ["Reflexões anteriores", "Previous reflections"],
+        ["Nenhuma reflexão salva ainda.", "No reflections saved yet."],
+        ["Instruções da meditação", "Meditation guidance"],
+        ["Elemento:", "Element:"],
+        ["Glândula:", "Gland:"],
+        ["Próxima Instrução →", "Next Step →"],
+        ["Iniciar meditação guiada", "Start guided meditation"],
+        ["Pausar meditação guiada", "Pause guided meditation"],
+        ["Retomar meditação guiada", "Resume guided meditation"],
+        ["Iniciar frequência padrão", "Start reference tone"],
+        ["Pausar frequência padrão", "Pause reference tone"],
+        ["Retomar frequência padrão", "Resume reference tone"],
+        ["Concluir e Registrar (", "Finish and Save ("],
+        [" min)", " min)"],
+        ["Inspire / Expire", "Breathe in / Breathe out"],
+        ["Inspire", "Breathe in"],
+        ["Expire", "Breathe out"],
+        ["Manhã auspiciosa", "Auspicious Morning"],
+        ["Tarde auspiciosa", "Auspicious Afternoon"],
+        ["Noite auspiciosa", "Auspicious Evening"],
+        ["Progresso energético", "Energy progress"],
+        ["Não foi possível carregar os dados salvos. Um estado vazio foi iniciado.", "Could not load saved data. Started with an empty state."],
+        ["Não foi possível salvar no armazenamento local deste navegador.", "Could not save to this browser's local storage."],
+        ["Não foi possível carregar a gravação da meditação.", "Could not load the meditation recording."],
+        ["Não foi possível iniciar a gravação da meditação.", "Could not start the meditation recording."],
+        ["Não foi possível iniciar o som de fundo.", "Could not start the background sound."],
+        ["Não foi possível iniciar o áudio ambiente.", "Could not start the ambient audio."],
+        ["Não foi possível reproduzir o áudio.", "Could not play the audio."],
+        ["Som ambiente pausado.", "Ambient sound paused."],
+        ["Reproduzindo som ambiente.", "Playing ambient sound."],
+        ["Intenção copiada!", "Intention copied!"],
+        ["Intenção registrada no carrossel.", "Intention saved to the carousel."],
+        ["Guia do chakra exportado.", "Chakra guide exported."],
+        ["Desafio de 2 minutos concluído!", "Two-minute challenge complete!"],
+        ["Escreva uma reflexão antes de salvar.", "Write a reflection before saving."],
+        ["Reflexão salva com sucesso.", "Reflection saved."],
+        ["Diagnóstico concluído e níveis atualizados!", "Check-in complete and levels updated!"],
+        ["Desafio selecionado!", "Challenge selected!"],
+        ["Escala de frequência atualizada.", "Frequency scale updated."],
+        ["Backup JSON exportado.", "JSON backup exported."],
+        ["Backup importado com sucesso.", "Backup imported successfully."],
+        ["Arquivo JSON inválido.", "Invalid JSON file."],
+        ["Erro ao ler o arquivo JSON.", "Error reading the JSON file."],
+        ["Chakra Raiz", "Root Chakra"],
+        ["Chakra Sacral", "Sacral Chakra"],
+        ["Chakra do Plexo Solar", "Solar Plexus Chakra"],
+        ["Chakra Cardíaco", "Heart Chakra"],
+        ["Chakra Laríngeo", "Throat Chakra"],
+        ["Chakra Frontal / Terceiro Olho", "Third Eye Chakra"],
+        ["Chakra Coronário", "Crown Chakra"],
+        ["Terra", "Earth"],
+        ["Água", "Water"],
+        ["Fogo", "Fire"],
+        ["Ar", "Air"],
+        ["Luz", "Light"],
+        ["Éter", "Ether"],
+        ["Consciência", "Consciousness"],
+        ["Suprarrenais", "Adrenal glands"],
+        ["Gônadas", "Gonads"],
+        ["Pâncreas", "Pancreas"],
+        ["Timo", "Thymus"],
+        ["Tireoide", "Thyroid"],
+        ["Hipófise / Pineal", "Pituitary / pineal"],
+        ["Pineal", "Pineal gland"],
+        ["Base da coluna", "Base of the spine"],
+        ["Baixo abdômen", "Lower abdomen"],
+        ["Abdômen superior", "Upper abdomen"],
+        ["Centro do peito", "Center of the chest"],
+        ["Garganta", "Throat"],
+        ["Entre as sobrancelhas", "Between the eyebrows"],
+        ["Topo da cabeça", "Crown of the head"],
+        ["Estável", "Grounded"],
+        ["Presente", "Present"],
+        ["Confiante", "Confident"],
+        ["Criativo", "Creative"],
+        ["Adaptável", "Adaptable"],
+        ["Sensível", "Sensitive"],
+        ["Determinado", "Determined"],
+        ["Disciplinado", "Disciplined"],
+        ["Autônomo", "Self-reliant"],
+        ["Compassivo", "Compassionate"],
+        ["Sereno", "Calm"],
+        ["Acolhedor", "Open-hearted"],
+        ["Articulado", "Articulate"],
+        ["Honesto", "Honest"],
+        ["Atento", "Attentive"],
+        ["Intuitivo", "Intuitive"],
+        ["Lúcido", "Clear-minded"],
+        ["Observador", "Observant"],
+        ["Integrado", "Integrated"],
+        ["Insegurança", "Insecurity"],
+        ["Agitação", "Restlessness"],
+        ["Falta de foco", "Lack of focus"],
+        ["Oscilação emocional", "Emotional swings"],
+        ["Bloqueio criativo", "Creative block"],
+        ["Rigidez", "Rigidity"],
+        ["Procrastinação", "Procrastination"],
+        ["Impaciência", "Impatience"],
+        ["Dúvida de si", "Self-doubt"],
+        ["Ressentimento", "Resentment"],
+        ["Fechamento afetivo", "Emotional withdrawal"],
+        ["Excesso de cobrança", "Excessive self-criticism"],
+        ["Dificuldade de expressar", "Difficulty expressing yourself"],
+        ["Fala precipitada", "Speaking impulsively"],
+        ["Omissão", "Holding back"],
+        ["Confusão mental", "Mental confusion"],
+        ["Excesso de análise", "Overthinking"],
+        ["Desconexão", "Disconnection"],
+        ["Isolamento", "Isolation"],
+        ["Desorientação", "Disorientation"],
+        ["Falta de sentido", "Lack of meaning"],
+        ["Tensão lombar", "Lower-back tension"],
+        ["Cansaço persistente", "Persistent fatigue"],
+        ["Frio nas extremidades", "Cold extremities"],
+        ["Rigidez pélvica", "Pelvic stiffness"],
+        ["Retenção/desconforto abdominal", "Fluid retention / abdominal discomfort"],
+        ["Sobrecarga emocional", "Emotional overload"],
+        ["Peso no estômago", "Heaviness in the stomach"],
+        ["Tensão no diafragma", "Diaphragm tension"],
+        ["Fadiga mental", "Mental fatigue"],
+        ["Aperto no peito", "Tightness in the chest"],
+        ["Respiração curta", "Shallow breathing"],
+        ["Tensão entre escápulas", "Tension between the shoulder blades"],
+        ["Rigidez no pescoço", "Neck stiffness"],
+        ["Garganta seca", "Dry throat"],
+        ["Tensão na nuca", "Tension at the base of the skull"],
+        ["Cansaço ocular", "Eye strain"],
+        ["Cefaleia leve frontal", "Mild frontal headache"],
+        ["Tensão entre as sobrancelhas", "Tension between the eyebrows"],
+        ["Peso no topo da cabeça", "Heaviness at the crown of the head"],
+        ["Sono irregular", "Irregular sleep"],
+        ["Exaustão mental", "Mental exhaustion"],
+        ["Centro de estabilidade, segurança material e presença física.", "Center of stability, material security, and physical presence."],
+        ["Centro da fluidez emocional, criatividade e adaptação saudável.", "Center of emotional flow, creativity, and healthy adaptation."],
+        ["Centro da vontade consciente, disciplina, autonomia e foco.", "Center of conscious will, discipline, independence, and focus."],
+        ["Centro da empatia, compaixão, perdão e harmonia nas relações.", "Center of empathy, compassion, forgiveness, and harmonious relationships."],
+        ["Centro da expressão verdadeira, escuta atenta e clareza verbal.", "Center of authentic expression, attentive listening, and clear communication."],
+        ["Centro da intuição lúcida, síntese, visão interior e discernimento.", "Center of clear intuition, synthesis, inner vision, and discernment."],
+        ["Centro da consciência ampla, unidade, sentido maior e quietude.", "Center of expanded awareness, unity, purpose, and stillness."],
+        ["Fique em pé ou sentado com os pés firmes no chão por 2 minutos sentindo o apoio físico e respirando devagar.", "Stand or sit with your feet grounded for two minutes, noticing your physical support as you breathe slowly."],
+        ["Durante 2 minutos, faça movimentos circulares suaves com os ombros e quadris acompanhando a respiração.", "For two minutes, make gentle circular movements with your shoulders and hips as you follow your breath."],
+        ["Por 2 minutos, faça respirações abdominais ritmadas e defina uma única ação importante para concluir hoje.", "For two minutes, breathe rhythmically into your abdomen and choose one important action to complete today."],
+        ["Durante 2 minutos, apoie a mão sobre o centro do peito e pratique respiração lenta e ampla.", "For two minutes, rest a hand over the center of your chest and breathe slowly and deeply."],
+        ["Por 2 minutos, solte a mandíbula, gire lentamente o pescoço e faça expirações longas.", "For two minutes, relax your jaw, slowly roll your neck, and lengthen your exhales."],
+        ["Feche os olhos por 2 minutos e visualize um cenário calmo e nítido com atenção tranquila.", "Close your eyes for two minutes and calmly picture a peaceful, vivid scene."],
+        ["Sente-se por 2 minutos em silêncio absoluto, percebendo o topo da cabeça e o ritmo natural da respiração.", "Sit in silence for two minutes, noticing the crown of your head and the natural rhythm of your breath."],
+        ["O que traz estabilidade concreta para a minha rotina hoje?", "What would bring practical stability to my routine today?"],
+        ["Como posso expressar minha criatividade sem julgamento excessivo hoje?", "How can I express my creativity today without being overly self-critical?"],
+        ["Onde posso exercer disciplina calma e coerência hoje?", "Where can I practice calm discipline and consistency today?"],
+        ["Que atitude de compreensão ou perdão posso praticar hoje?", "What act of understanding or forgiveness can I practice today?"],
+        ["O que preciso comunicar com clareza e respeito hoje?", "What do I need to communicate clearly and respectfully today?"],
+        ["Como posso cultivar maior intuição e clareza de visão hoje?", "How can I cultivate greater intuition and clarity today?"],
+        ["Qual sentido maior orienta minha prática e minhas escolhas hoje?", "What greater purpose guides my practice and choices today?"],
+        ["Construir clareza interior começa por reconhecer o chão firme sob os próprios passos.", "Inner clarity begins with recognizing the steady ground beneath your feet."],
+        ["Fluir como a água não significa perder a direção, mas contornar obstáculos com inteligência.", "Flowing like water does not mean losing direction; it means navigating obstacles with wisdom."],
+        ["Vontade firme é chama constante: ilumina o caminho sem consumir a serenidade.", "Steady will is a constant flame: it lights the way without consuming your calm."],
+        ["A clareza do coração amadurece quando o afeto caminha junto com o discernimento.", "The heart grows clearer when compassion walks alongside discernment."],
+        ["Falar com verdade pede antes saber ouvir com atenção e silêncio.", "Speaking truthfully begins with listening carefully and allowing silence."],
+        ["A mente quieta enxerga além da superfície e reconhece o essencial.", "A quiet mind sees beyond the surface and recognizes what matters."],
+        ["Quando o ruído se dissolve, permanece a consciência ampla e silenciosa.", "When the noise fades, spacious and quiet awareness remains."],
+        ["Estou firme, seguro e presente no momento atual.", "I am grounded, secure, and present in this moment."],
+        ["Confio na minha capacidade de sustentar a minha vida com calma.", "I trust my ability to support my life with calm."],
+        ["Meu corpo é um espaço seguro de ancoragem e equilíbrio.", "My body is a safe place to feel grounded and balanced."],
+        ["Transformo tensão em presença tranquila a cada respiração.", "With each breath, I turn tension into calm presence."],
+        ["Tenho clareza sobre minhas prioridades essenciais de hoje.", "I am clear about today's essential priorities."],
+        ["Cultivo constância simples e honesta no meu dia a dia.", "I cultivate simple, honest consistency in my daily life."],
+        ["Acolho a realidade presente com serenidade e lucidez.", "I meet the present moment with calm and clarity."],
+        ["Minha energia flui de forma estável da base ao topo.", "My energy flows steadily from the base to the crown."],
+        ["Sinto-me apoiado pelas escolhas construtivas que faço.", "I feel supported by the constructive choices I make."],
+        ["Habito o agora com firmeza e paz.", "I inhabit the present with steadiness and peace."],
+        ["Minhas emoções fluem com leveza e clareza.", "My emotions flow with ease and clarity."],
+        ["Abro espaço para novas ideias e soluções criativas.", "I make room for new ideas and creative solutions."],
+        ["Adapto-me às mudanças do dia com tranquilidade.", "I adapt to the day's changes with ease."],
+        ["Honro meus sentimentos sem me deixar dominar por eles.", "I honor my feelings without letting them overwhelm me."],
+        ["Minha energia criativa encontra canais saudáveis de expressão.", "My creative energy finds healthy ways to express itself."],
+        ["Cultivo prazer simples e saudável na prática diária.", "I welcome simple, healthy joy into my daily practice."],
+        ["Respiro fundo e deixo ir o que não preciso carregar.", "I breathe deeply and release what I do not need to carry."],
+        ["Acolho minha sensibilidade como fonte de percepção.", "I welcome my sensitivity as a source of insight."],
+        ["Crio com propósito, ritmo e autenticidade.", "I create with purpose, rhythm, and authenticity."],
+        ["Sigo o fluxo natural da vida com equilíbrio.", "I follow life's natural flow with balance."],
+        ["Ajo com clareza, propósito e firmeza serena.", "I act with clarity, purpose, and calm resolve."],
+        ["Minha disciplina diária constrói resultados consistentes.", "My daily discipline builds consistent results."],
+        ["Confio na minha capacidade de tomar decisões ponderadas.", "I trust my ability to make thoughtful decisions."],
+        ["Mantenho o foco no que está sob meu controle.", "I focus on what is within my control."],
+        ["Cultivo energia vital limpa sem pressa ansiosa.", "I cultivate clear vitality without anxious haste."],
+        ["Assumo minhas escolhas com maturidade e autonomia.", "I own my choices with maturity and independence."],
+        ["A calma sustenta a minha força interior.", "Calm supports my inner strength."],
+        ["Cumpro meus compromissos com simplicidade.", "I honor my commitments with simplicity."],
+        ["Transformo hesitação em ação consciente.", "I turn hesitation into conscious action."],
+        ["Minha determinação é serena e duradoura.", "My determination is calm and lasting."],
+        ["Cultivo empatia e serenidade nas minhas relações.", "I cultivate empathy and calm in my relationships."],
+        ["Abro meu coração com limites saudáveis e clareza.", "I open my heart with healthy boundaries and clarity."],
+        ["Deixo ir ressentimentos que pesam sobre o presente.", "I release resentments that weigh on the present."],
+        ["Trato a mim mesmo e aos outros com respeito e paciência.", "I treat myself and others with respect and patience."],
+        ["Minha respiração ampla traz paz ao centro do peito.", "My deep breathing brings peace to the center of my chest."],
+        ["Reconheço o valor humano em cada encontro.", "I recognize the humanity in every encounter."],
+        ["A harmonia começa na postura que escolho assumir.", "Harmony begins with the attitude I choose."],
+        ["Acolho a vida com abertura e lucidez.", "I meet life with openness and clarity."],
+        ["Paz interior guia minhas palavras e gestos.", "Inner peace guides my words and actions."],
+        ["Sinto tranquilidade ao cultivar o bem comum.", "I find calm in nurturing the common good."],
+        ["Expresso minhas ideias com clareza, calma e verdade.", "I express my ideas with clarity, calm, and honesty."],
+        ["Escuto com atenção plena antes de responder.", "I listen mindfully before responding."],
+        ["Minhas palavras refletem coerência e respeito.", "My words reflect integrity and respect."],
+        ["Tenho segurança para dizer não quando necessário.", "I feel confident saying no when needed."],
+        ["Comunico-me de forma objetiva e construtiva.", "I communicate clearly and constructively."],
+        ["O silêncio consciente fortalece a qualidade da minha fala.", "Mindful silence strengthens the quality of my speech."],
+        ["Alinho pensamento, intenção e expressão.", "I align my thoughts, intentions, and expression."],
+        ["Acolho o diálogo honesto e sereno.", "I welcome honest and calm dialogue."],
+        ["Minha voz encontra espaço limpo e equilibrado.", "My voice finds clear and balanced expression."],
+        ["Falo com simplicidade e propósito.", "I speak with simplicity and purpose."],
+        ["Confio na minha intuição e discernimento interior.", "I trust my intuition and inner discernment."],
+        ["Vejo as situações com clareza e perspectiva ampla.", "I see situations clearly and from a wider perspective."],
+        ["Sou sábio ao observar antes de julgar.", "I choose wisdom by observing before judging."],
+        ["Conecto-me com a minha visão de longo prazo.", "I connect with my long-term vision."],
+        ["Minha mente acalma-se e ganha nitidez.", "My mind grows calm and clear."],
+        ["Estou aberto a percepções lúcidas e inspiradoras.", "I am open to clear and inspiring insights."],
+        ["Confio no meu guia interior sereno.", "I trust my calm inner guide."],
+        ["Penso com clareza, profundidade e sabedoria.", "I think with clarity, depth, and wisdom."],
+        ["Visualizo minha vida ideal com foco e propósito.", "I envision my ideal life with focus and purpose."],
+        ["Permaneço consciente e intuitivo.", "I remain aware and intuitive."],
+        ["Cultivo consciência ampla, paz e integração interior.", "I cultivate spacious awareness, peace, and inner integration."],
+        ["Estou conectado a um propósito maior com serenidade.", "I am connected to a greater purpose with calm."],
+        ["Minha mente repousa em quietude e clareza.", "My mind rests in stillness and clarity."],
+        ["Honro o silêncio como espaço de renovação.", "I honor silence as a space for renewal."],
+        ["Integro corpo, mente e intenção em harmonia.", "I bring body, mind, and intention into harmony."],
+        ["Acolho a vida com gratidão e presença.", "I meet life with gratitude and presence."],
+        ["A serenidade acompanha meus passos ao longo do dia.", "Serenity accompanies me throughout the day."],
+        ["Observo a experiência presente sem apego excessivo.", "I observe the present experience without excessive attachment."],
+        ["Minha prática fortalece minha unidade interior.", "My practice strengthens my inner wholeness."],
+        ["Permaneço em paz e lucidez.", "I remain peaceful and clear."],
+        ["Sente-se com a coluna ereta e sinta os pés bem apoiados no solo.", "Sit with your spine upright and feel your feet firmly supported by the ground."],
+        ["Inspire contando até 4 e expire contando até 6, soltando tensões.", "Breathe in for a count of four and out for a count of six, releasing tension."],
+        ["Observe uma luz vermelha quente e estável na base da coluna.", "Notice a warm, steady red light at the base of your spine."],
+        ["Entoe mentalmente ou em voz suave o som LAM no ritmo da respiração.", "Silently or softly chant LAM in rhythm with your breath."],
+        ["Permaneça em silêncio observando a firmeza do corpo.", "Rest in silence, noticing the steadiness of your body."],
+        ["Relaxe o abdômen e suavize a mandíbula e os ombros.", "Relax your abdomen, jaw, and shoulders."],
+        ["Leve o ar até a região abaixo do umbigo em respirações fluidas.", "Breathe fluidly into the area below your navel."],
+        ["Imagine um brilho alaranjado suave movimentando-se sem rigidez.", "Imagine a soft orange glow moving freely without rigidity."],
+        ["Repita internamente VAM a cada expiração tranquila.", "Silently repeat VAM with each calm exhale."],
+        ["Perceba a leveza que se instala após soltar o esforço excessivo.", "Notice the lightness that comes from letting go of excessive effort."],
+        ["Alinhe o tronco e sinta o centro do abdômen desperto e estável.", "Align your torso and feel the center of your abdomen awake and steady."],
+        ["Inspire expandindo suavemente o abdômen e expire com controle.", "Breathe in, gently expanding your abdomen, then exhale with control."],
+        ["Visualize uma luz dourada clara irradiando calor equilibrado.", "Visualize a clear golden light radiating balanced warmth."],
+        ["Entoe silenciosamente RAM reforçando o propósito da prática.", "Silently chant RAM, reinforcing the purpose of your practice."],
+        ["Sustente a sensação de clareza e decisão tranquila.", "Stay with the feeling of clarity and calm decision-making."],
+        ["Deixe os ombros caírem e abra suavemente a região do peito.", "Let your shoulders drop and gently open your chest."],
+        ["Respire de forma ampla e pausada, sentindo o movimento torácico.", "Breathe deeply and slowly, noticing the movement of your chest."],
+        ["Imagine uma luz verde serena no centro do peito.", "Imagine a serene green light at the center of your chest."],
+        ["Repita internamente YAM em ritmo calmo e contínuo.", "Silently repeat YAM in a calm, steady rhythm."],
+        ["Observe a tranquilidade no centro do peito antes de abrir os olhos.", "Notice the calm in the center of your chest before opening your eyes."],
+        ["Solte a língua do céu da boca e relaxe a garganta e o pescoço.", "Release your tongue from the roof of your mouth and relax your throat and neck."],
+        ["Inspire pelo nariz e expire suavemente sem forçar.", "Breathe in through your nose and exhale gently without strain."],
+        ["Visualize uma luz azul-celeste limpa na região da garganta.", "Visualize a clear sky-blue light in your throat."],
+        ["Entoe mentalmente ou em murmúrio suave o som HAM.", "Silently or softly hum the sound HAM."],
+        ["Mantenha a sensação de clareza e quietude interior.", "Stay with the feeling of clarity and inner stillness."],
+        ["Repouse o olhar interno suavemente no ponto entre as sobrancelhas.", "Gently rest your inner gaze on the point between your eyebrows."],
+        ["Respire de forma sutil e regular, acalmando o fluxo mental.", "Breathe gently and evenly, calming the flow of thoughts."],
+        ["Observe um ponto de luz índigo/violeta calmo e estável.", "Notice a calm, steady point of indigo-violet light."],
+        ["Repita silenciosamente OM deixando o som reverberar com suavidade.", "Silently repeat OM, letting the sound resonate gently."],
+        ["Acolha a lucidez silenciosa antes de concluir.", "Welcome the quiet clarity before you finish."],
+        ["Alongue suavemente o topo da cabeça mantendo o pescoço solto.", "Gently lengthen through the crown of your head, keeping your neck relaxed."],
+        ["Deixe a respiração acontecer livremente, sem forçar o ritmo.", "Let your breath flow freely without forcing its rhythm."],
+        ["Imagine uma luz violeta ou dourada suave sobre o topo da cabeça.", "Imagine a soft violet or golden light above the crown of your head."],
+        ["Entoe mentalmente OM dissolvendo tensões residuais.", "Silently chant OM, releasing any remaining tension."],
+        ["Permaneça alguns instantes em silêncio pleno.", "Remain in complete silence for a few moments."],
+        ["Gratidão e Intenção", "Gratitude and Intention"],
+        ["Registre mentalmente 3 gratidões e defina a intenção do dia.", "Name three things you are grateful for and set an intention for the day."],
+        ["Respiração Igual (Sama Vritti)", "Equal Breathing (Sama Vritti)"],
+        ["Pratique 5 minutos de inspiração e expiração no mesmo tempo.", "Practice inhaling and exhaling for equal counts for five minutes."],
+        ["Meditação Curta de Sadhana", "Short Sadhana Meditation"],
+        ["Faça uma sessão rápida de 5 minutos focada no chakra do dia.", "Complete a quick five-minute session focused on today's chakra."],
+        ["Alongamento / Yoga Consciente", "Stretching / Mindful Yoga"],
+        ["5 minutos de mobilidade suave para despertar o corpo.", "Five minutes of gentle movement to awaken the body."],
+        ["Hidratação Consciente", "Mindful Hydration"],
+        ["Beba um copo de água com atenção plena ao iniciar o dia.", "Drink a glass of water mindfully as you begin the day."],
+        ["Revisão do Dia sem Julgamento", "Review the Day Without Judgment"],
+        ["Observe acertos e aprendizados das últimas horas.", "Notice your successes and what you learned in recent hours."],
+        ["Respiração Calmante", "Calming Breath"],
+        ["Expiração levemente mais longa para desacelerar.", "Lengthen your exhale slightly to slow down."],
+        ["Aterramento do Chakra Raiz", "Root Chakra Grounding"],
+        ["Solte tensões acumuladas antes do descanso.", "Release built-up tension before resting."],
+        ["Registro no Zen Journal", "Write in Your Reflection Journal"],
+        ["Escreva uma breve reflexão sobre sua prática.", "Write a brief reflection on your practice."],
+        ["Desconexão de Telas", "Screen Break"],
+        ["Prepare o ambiente para um sono restaurador.", "Prepare your space for restorative sleep."],
+        ["Trilha semanal", "Weekly Path"],
+        ["CONTÍNUO", "INDEFINITE"],
+        ["Ciclo contínuo alinhado aos dias da semana, reiniciando toda segunda.", "A continuous cycle aligned with the days of the week, restarting every Monday."],
+        ["Introdução de 7 dias", "7-Day Introduction"],
+        ["7 DIAS", "7 DAYS"],
+        ["1 chakra por dia do Raiz ao Coronário para base energética.", "One chakra per day, from Root to Crown, to build an energetic foundation."],
+        ["Sadhana profunda de 21 dias", "21-Day Deep Sadhana"],
+        ["21 DIAS", "21 DAYS"],
+        ["3 dias consecutivos por chakra para aprofundamento.", "Three consecutive days per chakra for a deeper practice."],
+        ["Desafio espiritual de 30 dias", "30-Day Spiritual Challenge"],
+        ["30 DIAS", "30 DAYS"],
+        ["Blocos de 4 dias por chakra com dias de integração.", "Four-day blocks for each chakra, with integration days."],
+        ["SEMANA 1", "WEEK 1"],
+        ["Fundamentos e estabilidade", "Foundations and Stability"],
+        ["Bases de meditação + Chakras Raiz e Sacral", "Meditation foundations + Root and Sacral Chakras"],
+        ["Construir estabilidade estrutural, presença física e fluidez emocional.", "Build structural stability, physical presence, and emotional flow."],
+        ["SEMANA 2", "WEEK 2"],
+        ["Vontade e compaixão", "Will and Compassion"],
+        ["Chakras do Plexo Solar e Cardíaco", "Solar Plexus and Heart Chakras"],
+        ["Cultivar disciplina serena, foco e abertura empática.", "Cultivate calm discipline, focus, and empathy."],
+        ["SEMANA 3", "WEEK 3"],
+        ["Expressão e visão", "Expression and Vision"],
+        ["Chakras Laríngeo e Frontal", "Throat and Third Eye Chakras"],
+        ["Desenvolver comunicação clara, escuta atenta e discernimento.", "Develop clear communication, attentive listening, and discernment."],
+        ["SEMANA 4", "WEEK 4"],
+        ["Integração e plenitude", "Integration and Wholeness"],
+        ["Chakra Coronário + Harmonização dos 7 centros", "Crown Chakra + Harmonizing all seven centers"],
+        ["Consolidar quietude mental e integração de toda a prática.", "Strengthen mental stillness and integrate the entire practice."],
+        ["Sinto firmeza e segurança na minha rotina material atual?", "Do I feel grounded and secure in my current daily life?"],
+        ["Consigo manter presença física sem dispersão constante?", "Can I stay physically present without becoming constantly distracted?"],
+        ["Lido com emoções e mudanças de planos com fluidez?", "Can I move through emotions and changing plans with ease?"],
+        ["Sinto espaço saudável para criatividade e expressão?", "Do I have healthy space for creativity and self-expression?"],
+        ["Consigo sustentar disciplina e foco nas tarefas importantes?", "Can I maintain discipline and focus on important tasks?"],
+        ["Tomo decisões com clareza sem depender de aprovação excessiva?", "Can I make clear decisions without relying too much on approval?"],
+        ["Cultivo empatia, paciência e harmonia nas relações?", "Do I cultivate empathy, patience, and harmony in my relationships?"],
+        ["Consigo perdoar e soltar mágoas com serenidade?", "Can I forgive and release hurt with calm?"],
+        ["Expresso o que penso com clareza e respeito?", "Do I express what I think with clarity and respect?"],
+        ["Pratico escuta atenta antes de responder?", "Do I listen attentively before responding?"],
+        ["Confio na minha intuição e visão estratégica?", "Do I trust my intuition and strategic vision?"],
+        ["Mantenho clareza mental mesmo diante de escolhas complexas?", "Can I think clearly when facing complex choices?"],
+        ["Sinto conexão com um propósito maior e paz interior?", "Do I feel connected to a greater purpose and inner peace?"],
+        ["Consigo desacelerar e permanecer em silêncio consciente?", "Can I slow down and remain in mindful silence?"],
+        ["A mente serena percebe com clareza o que a pressa obscurece.", "A calm mind sees clearly what haste obscures."],
+        ["Pequenas práticas repetidas todos os dias constroem estabilidade real.", "Small practices repeated daily build lasting stability."],
+        ["Observe a respiração sem forçar; o ritmo natural restaura o centro.", "Notice your breath without forcing it; its natural rhythm restores balance."],
+        ["Tradição Contemplativa", "Contemplative tradition"],
+        ["Sadhana Diária", "Daily Sadhana"],
+        ["Atenção Plena", "Mindfulness"],
+        ["Bom dia", "Good morning"],
+        ["Boa tarde", "Good afternoon"],
+        ["Boa noite", "Good evening"],
+        ["Mudar idioma para inglês", "Change language to English"],
+        ["Mudar idioma para português", "Change language to Portuguese"],
+        ["FREQ:", "FREQ:"],
+        ["Chakra Sadhana — Prática & Equilíbrio Energético", "Chakra Sadhana — Practice & Energy Balance"],
+        ["Ondas do mar", "Ocean waves"],
+        ["Ondas suaves", "Gentle waves"],
+        ["Tigela tibetana", "Tibetan singing bowl"],
+        ["Harmônicos", "Harmonics"],
+        ["Zumbido de motor grave", "Low engine hum"],
+        ["Tom contínuo", "Continuous drone"],
+        ["Chuva de inverno na floresta", "Winter rain in the forest"],
+        ["Chuva na floresta", "Forest rain"],
+        ["Parar", "STOP"],
+        ["Ouvir", "LISTEN"],
+        ["ACADEMIA SADHANA", "SADHANA ACADEMY"],
+        ["Etapa ", "Stage "],
+        ["Ascender (1→7)", "Ascend (1→7)"],
+        ["Aterrar (7→1)", "Ground (7→1)"],
+        ["Janela", "Modal"],
+        ["Salvar Guia (.txt)", "Save Guide (.txt)"],
+        ["Afirmada", "Affirmed"],
+        ["afirmadas", "confirmed"],
+        ["FREQ:", "FREQ:"],
+        ["MIN • ", "MIN • "],
+        ["Hoje", "Today"],
+        ["Seg", "Mon"],
+        ["Ter", "Tue"],
+        ["Qua", "Wed"],
+        ["Qui", "Thu"],
+        ["Sex", "Fri"],
+        ["Sáb", "Sat"],
+        ["Dom", "Sun"],
+        [" minutos", " minutes"],
+        ["dias de prática", "days of practice"],
+        ["BLOQUEADO", "BLOCKED"],
+        ["DESPERTO", "AWAKENED"],
+        ["ATIVO", "ACTIVE"],
+        ["Desperto", "Awakened"],
+        ["Bloqueado", "Blocked"],
+        ["Primeiro passo", "First Step"],
+        ["Complete sua primeira sessão", "Complete your first session"],
+        ["Praticante de 7 dias", "7-Day Sadhaka"],
+        ["Sequência de 7 dias de prática", "Maintain a seven-day practice streak"],
+        ["Mestra(o) de Sadhana", "Sadhana Master"],
+        ["30 dias ativos no mês", "Practice on 30 days this month"],
+        ["Centurião zen", "Zen Centurion"],
+        ["Acumule 100 minutos de prática", "Reach 100 minutes of practice"],
+        ["Harmonizador dos 7 chakras", "7 Chakra Harmonizer"],
+        ["Pratique todos os 7 centros", "Practice all seven energy centers"],
+        ["Praticante autoconsciente", "Self-Aware Sadhak"],
+        ["Conclua o quiz diagnóstico", "Complete the chakra check-in"],
+        ["Sua jornada", "Your Journey"],
+        ["Selecione de 1 a 5", "Choose from 1 to 5"],
+        ["1 — Nada presente", "1 — Not present"],
+        ["2 — Pouco presente", "2 — Slightly present"],
+        ["3 — Moderado", "3 — Moderate"],
+        ["4 — Consistente", "4 — Consistent"],
+        ["5 — Muito forte", "5 — Very strong"],
+        ["Calcular Equilíbrio dos Chakras", "Calculate Chakra Balance"],
+        ["Diagnóstico Energético (2 min)", "Energy Check-in (2 min)"],
+        ["Avalie de 1 (baixo) a 5 (alto) cada afirmação para calcular o nível dos 7 chakras.", "Rate each statement from 1 (low) to 5 (high) to calculate the level of all seven chakras."],
+        ["Salvar Guia (.txt)", "Save Guide (.txt)"],
+        ["Elemento:", "Element:"],
+        ["REGISTRO DO DIA • ", "DAILY LOG • "],
+        ["FREQ: ", "FREQ: "],
+        ["Sessão de ", "Session of "],
+        [" min registrada!", " min saved!"],
+        ["Atualizando", "Updating"],
+        ["Teste Diagnóstico", "Chakra Check-in"],
+        ["SEMANA 1", "WEEK 1"],
+        ["CONTÍNUO", "INDEFINITE"],
+        ["Nome do chakra", "Chakra name"],
+        ["Não foi possível carregar esta paisagem sonora. Confira o arquivo na pasta files.", "Could not load this soundscape. Check that the file is in the files folder."],
+        ["Não foi possível reproduzir esta paisagem sonora. Confira o arquivo na pasta files.", "Could not play this soundscape. Check that the file is in the files folder."],
+        ["Paisagem sonora não encontrada.", "Soundscape not found."],
+        ["Web Audio API não está disponível neste navegador.", "Web Audio API is not available in this browser."],
+        ["O navegador não permitiu iniciar o áudio.", "The browser did not allow audio playback to start."],
+        ["Ativar tema escuro", "Enable dark theme"],
+        ["Ativar tema claro", "Enable light theme"],
+        ["Resumo:", "Summary:"],
+        ["Afirmações:", "Affirmations:"],
+        ["Freq:", "Frequency:"],
+        ["MEDITAÇÃO", "MEDITATION"],
+        ["INÍCIO", "HOME"],
+        ["JORNADA", "JOURNEY"]
+      ];
+
+      let activeLanguage = "pt";
+
+      function localizeText(value) {
+        const language = activeLanguage;
+        const normalized = String(value);
+        const trimmed = normalized.trim();
+        let translated = trimmed;
+        const exactPair = LOCALE_PAIRS.find((pair) => pair[0] === trimmed || pair[1] === trimmed);
+        if (exactPair) {
+          translated = exactPair[language === "en" ? 1 : 0];
+        } else {
+          const replacements = LOCALE_PAIRS.map((pair) => ({
+            source: pair[language === "en" ? 0 : 1],
+            target: pair[language === "en" ? 1 : 0]
+          })).sort((a, b) => b.source.length - a.source.length);
+          replacements.forEach(({ source, target }) => {
+            const escaped = source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const isWord = /^[A-Za-zÀ-ÿ]+$/.test(source);
+            const pattern = new RegExp(isWord
+              ? `(^|[^A-Za-zÀ-ÿ0-9_])(${escaped})(?=$|[^A-Za-zÀ-ÿ0-9_])`
+              : escaped, "gi");
+            translated = translated.replace(pattern, isWord ? (_, prefix) => `${prefix}${target}` : target);
+          });
+        }
+        return normalized.replace(trimmed, translated);
+      }
+
+      function localizeDOM(root) {
+        if (!root) return;
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const parent = node.parentElement;
+          if (!parent || parent.closest("script, style, textarea, [data-user-content]")) continue;
+          node.nodeValue = localizeText(node.nodeValue);
+        }
+        if (root.nodeType === Node.ELEMENT_NODE) {
+          [root, ...root.querySelectorAll("*")].forEach((element) => {
+            ["title", "aria-label", "placeholder"].forEach((attribute) => {
+              const value = element.getAttribute(attribute);
+              if (value) element.setAttribute(attribute, localizeText(value));
+            });
+          });
+        }
+      }
+
       /* ============================================================
          TEMA CLARO / ESCURO
          O atributo data-theme no <html> troca os tokens CSS. A escolha manual
@@ -770,7 +1356,9 @@
           if (meta) meta.setAttribute("content", theme === "light" ? "#f4f5fb" : "#0d111b");
           const btn = document.getElementById("themeToggleBtn");
           if (btn) {
-            const label = theme === "light" ? "Ativar tema escuro" : "Ativar tema claro";
+            const label = activeLanguage === "en"
+              ? (theme === "light" ? "Enable dark theme" : "Enable light theme")
+              : (theme === "light" ? "Ativar tema escuro" : "Ativar tema claro");
             btn.textContent = theme === "light" ? "🌙" : "☀️"; // mostra o tema para o qual o clique leva
             btn.title = label;
             btn.setAttribute("aria-label", label);
@@ -795,6 +1383,7 @@
       const CHAKRAS_CATALOG = [
         {
           id: 1,
+          iconPetals: 4,
           name: "Root Chakra",
           ptName: "Chakra Raiz",
           sanskrit: "Muladhara",
@@ -834,6 +1423,7 @@
         },
         {
           id: 2,
+          iconPetals: 6,
           name: "Sacral Chakra",
           ptName: "Chakra Sacral",
           sanskrit: "Svadhisthana",
@@ -873,6 +1463,7 @@
         },
         {
           id: 3,
+          iconPetals: 10,
           name: "Solar Plexus Chakra",
           ptName: "Chakra do Plexo Solar",
           sanskrit: "Manipura",
@@ -912,6 +1503,7 @@
         },
         {
           id: 4,
+          iconPetals: 12,
           name: "Heart Chakra",
           ptName: "Chakra Cardíaco",
           sanskrit: "Anahata",
@@ -951,6 +1543,7 @@
         },
         {
           id: 5,
+          iconPetals: 16,
           name: "Throat Chakra",
           ptName: "Chakra Laríngeo",
           sanskrit: "Vishuddha",
@@ -990,6 +1583,7 @@
         },
         {
           id: 6,
+          iconPetals: 2,
           name: "Third Eye Chakra",
           ptName: "Chakra Frontal / Terceiro Olho",
           sanskrit: "Ajna",
@@ -1029,6 +1623,7 @@
         },
         {
           id: 7,
+          iconPetals: 24,
           name: "Crown Chakra",
           ptName: "Chakra Coronário",
           sanskrit: "Sahasrara",
@@ -1067,6 +1662,18 @@
           ]
         }
       ];
+
+      function getChakraLabel(chakra) {
+        return state.language === "en" ? chakra.name : chakra.ptName;
+      }
+
+      function renderChakraIcon(chakra) {
+        const petals = Array.from({ length: chakra.iconPetals }, (_, index) => {
+          const angle = (360 / chakra.iconPetals) * index;
+          return `<ellipse cx="50" cy="29" rx="7" ry="19" transform="rotate(${angle} 50 50)" opacity="0.82" />`;
+        }).join("");
+        return `<svg class="chakra-icon" viewBox="0 0 100 100" style="color:${chakra.color};" aria-hidden="true" focusable="false"><g fill="${chakra.color}">${petals}<circle cx="50" cy="50" r="13" opacity="0.96" /><circle cx="50" cy="50" r="5" fill="var(--bg-card)" /></g></svg>`;
+      }
 
       // Rituais por turno. Para criar um novo: { id único, title, desc } — o id é a chave gravada no histórico.
       const RITUALS_TEMPLATES = {
@@ -1126,11 +1733,12 @@
         { text: "Observe a respiração sem forçar; o ritmo natural restaura o centro.", author: "Atenção Plena" }
       ];
 
-      // Trilhas ambiente sintetizadas via Web Audio (ver audioEngine.toggleAmbient).
+      // Arquivos locais de paisagem sonora (coloque-os junto às gravações em /files).
       const SOUNDTRACKS = [
-        { id: "ocean", name: "Ocean Waves", type: "brown", label: "Ondas suaves" },
-        { id: "bowls", name: "Tibetan Bowls", type: "bowl", label: "Harmônicos" },
-        { id: "cosmic", name: "Cosmic Hum", type: "hum", label: "Drone grave" }
+        { id: "ocean", name: "Ondas do mar", label: "Ondas suaves", file: "files/freesound_community-sea-wave-34088.mp3" },
+        { id: "bowls", name: "Tigela tibetana", label: "Harmônicos", file: "files/freesound_community-tibetan-bowl-26240.mp3" },
+        { id: "hum", name: "Zumbido de motor grave", label: "Tom contínuo", file: "files/freesound_community-low-engine-hum-72529.mp3" },
+        { id: "rain", name: "Chuva de inverno na floresta", label: "Chuva na floresta", file: "files/fxprosound-winter-rain-in-oak-forest-loop-185672.mp3" }
       ];
 
       const CHAKRA_RECORDINGS = {
@@ -1206,6 +1814,7 @@
         });
 
         return {
+          language: "pt",
           currentTab: "home",
           chakraSubTab: "cards",
           diagramDirection: "ascend",
@@ -1241,6 +1850,7 @@
             return {
               ...defaults,
               ...parsed,
+              language: parsed.language === "en" ? "en" : "pt",
               chakrasState: { ...defaults.chakrasState, ...(parsed.chakrasState || {}) },
               dailyMinutes: parsed.dailyMinutes || {},
               ritualsDone: parsed.ritualsDone || {},
@@ -1270,12 +1880,13 @@
       }
 
       let state = loadState();
+      activeLanguage = state.language;
       refreshStreaks();
 
       function showToast(msg) {
         const box = document.getElementById("toastBox");
         if (!box) return;
-        box.textContent = msg;
+        box.textContent = localizeText(msg);
         box.classList.add("show");
         clearTimeout(showToast._t);
         showToast._t = setTimeout(() => box.classList.remove("show"), 2600);
@@ -1388,15 +1999,23 @@
 
       function updateHeader() {
         const hour = new Date().getHours();
-        const periodLabel = hour < 12 ? "Auspicious Morning" : hour < 18 ? "Auspicious Afternoon" : "Auspicious Evening";
+        const periodLabel = state.language === "en"
+          ? (hour < 12 ? "Auspicious Morning" : hour < 18 ? "Auspicious Afternoon" : "Auspicious Evening")
+          : (hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite");
         const greetingEl = document.getElementById("greetingTitle");
         const subEl = document.getElementById("greetingSub");
         const badgeEl = document.getElementById("globalEnergyBadge");
         const scaleBtn = document.getElementById("scaleToggleBtn");
+        const languageBtn = document.getElementById("languageToggleBtn");
 
         if (greetingEl) greetingEl.textContent = "CHAKRA SADHANA";
-        if (subEl) subEl.textContent = `${periodLabel} • Progresso energético`;
+        if (subEl) subEl.textContent = `${periodLabel} • ${state.language === "en" ? "Energy progress" : "Progresso energético"}`;
         if (badgeEl) badgeEl.textContent = `${computeGlobalEnergyPct()}%`;
+        if (languageBtn) {
+          languageBtn.textContent = state.language === "en" ? "PT" : "EN";
+          languageBtn.title = state.language === "en" ? "Change language to Portuguese" : "Mudar idioma para inglês";
+          languageBtn.setAttribute("aria-label", languageBtn.title);
+        }
         if (scaleBtn) {
           scaleBtn.textContent = state.frequencyScale === "solfeggio" ? "396–963 Hz" : "256–480 Hz";
         }
@@ -1468,7 +2087,7 @@
       // Áudio nativo sintetizado via Web Audio; gravações guiadas são reproduzidas como arquivos.
       const audioEngine = {
         ctx: null,
-        ambientNodes: [],
+        ambientAudio: null,
         activeAmbientId: null,
         meditationNodes: [],
         meditationSources: [],
@@ -1488,11 +2107,12 @@
           return this.ctx;
         },
         stopAmbient() {
-          this.ambientNodes.forEach((n) => {
-            try { n.stop(); } catch (e) {}
-            try { n.disconnect(); } catch (e) {}
-          });
-          this.ambientNodes = [];
+          if (this.ambientAudio) {
+            this.ambientAudio.onerror = null;
+            this.ambientAudio.pause();
+            this.ambientAudio.currentTime = 0;
+            this.ambientAudio = null;
+          }
           this.activeAmbientId = null;
         },
         async startMeditationSound(freqHz) {
@@ -1547,57 +2167,28 @@
             return;
           }
           this.stopAmbient();
-          let ctx;
-          try {
-            ctx = await this.ensureCtx();
-          } catch (err) {
-            showToast(err.message || "Não foi possível iniciar o áudio ambiente.");
+          const track = SOUNDTRACKS.find((item) => item.id === trackId);
+          if (!track) {
+            showToast("Paisagem sonora não encontrada.");
             return;
           }
-          const masterGain = ctx.createGain();
-          masterGain.gain.value = 0.06;
-          masterGain.connect(ctx.destination);
-
-          if (trackId === "ocean") {
-            const bufferSize = ctx.sampleRate * 2;
-            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-            const data = buffer.getChannelData(0);
-            let lastOut = 0;
-            for (let i = 0; i < bufferSize; i++) {
-              const white = Math.random() * 2 - 1;
-              data[i] = (lastOut + 0.02 * white) / 1.02;
-              lastOut = data[i];
-              data[i] *= 2.5;
-            }
-            const noise = ctx.createBufferSource();
-            noise.buffer = buffer;
-            noise.loop = true;
-            const filter = ctx.createBiquadFilter();
-            filter.type = "lowpass";
-            filter.frequency.value = 420;
-            noise.connect(filter);
-            filter.connect(masterGain);
-            noise.start();
-            this.ambientNodes.push(noise);
-          } else if (trackId === "bowls") {
-            [174, 261.63, 392].forEach((freq, idx) => {
-              const osc = ctx.createOscillator();
-              const g = ctx.createGain();
-              osc.type = "sine";
-              osc.frequency.value = freq;
-              g.gain.value = 0.35 / (idx + 1);
-              osc.connect(g);
-              g.connect(masterGain);
-              osc.start();
-              this.ambientNodes.push(osc);
-            });
-          } else {
-            const osc = ctx.createOscillator();
-            osc.type = "triangle";
-            osc.frequency.value = 136.1;
-            osc.connect(masterGain);
-            osc.start();
-            this.ambientNodes.push(osc);
+          const audio = new Audio(track.file);
+          audio.preload = "none";
+          audio.loop = true;
+          audio.volume = 0.35;
+          audio.onerror = () => {
+            if (this.ambientAudio !== audio) return;
+            this.stopAmbient();
+            renderApp();
+            showToast("Não foi possível carregar esta paisagem sonora. Confira o arquivo na pasta files.");
+          };
+          this.ambientAudio = audio;
+          try {
+            await audio.play();
+          } catch (err) {
+            this.stopAmbient();
+            showToast("Não foi possível reproduzir esta paisagem sonora. Confira o arquivo na pasta files.");
+            return;
           }
 
           this.activeAmbientId = trackId;
@@ -1664,9 +2255,12 @@
         return `
           <article class="med-card" style="border-left-color:${c.color};" data-med-chakra="${c.id}">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <div>
-                <h2 style="font-size:1.05rem; font-weight:800;">${c.name} <span style="color:var(--text-secondary); font-weight:600;">• ${c.sanskrit}</span></h2>
-                <div style="font-size:0.82rem; color:var(--text-secondary);">${c.ptName} • Nível atual: ${st.levelPct}%</div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                ${renderChakraIcon(c)}
+                <div>
+                  <h2 style="font-size:1.05rem; font-weight:800;">${getChakraLabel(c)} <span style="color:var(--text-secondary); font-weight:600;">• ${c.sanskrit}</span></h2>
+                  <div style="font-size:0.82rem; color:var(--text-secondary);">Nível atual: ${st.levelPct}%</div>
+                </div>
               </div>
               <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; color:var(--text-secondary);">
                 <span>Tempo:</span>
@@ -1728,7 +2322,7 @@
               <span class="chip chip-active">DESAFIO ATIVO</span>
               <span class="chip">${activeChallenge.title}</span>
             </div>
-            <div class="section-title">Foco do Dia: ${focusChakra.ptName} (${focusChakra.name})</div>
+            <div class="section-title">Foco do Dia: ${getChakraLabel(focusChakra)}</div>
             <div class="section-desc">Dia ${state.challengeDay} de ${activeChallenge.days} • Mantra: <strong>${focusChakra.mantra}</strong> • ${getChakraFreq(focusChakra)} Hz</div>
             <div class="progress-track"><div class="progress-fill" style="width:${challengePct}%"></div></div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px;">
@@ -1838,7 +2432,7 @@
                   const ch = getChakraById(s.chakraId);
                   return `
                     <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-surface); padding:8px 10px; border-radius:8px; font-size:0.84rem;">
-                      <span><strong>${ch.name}</strong> • ${s.label}</span>
+                      <span><strong>${getChakraLabel(ch)}</strong> • ${s.label}</span>
                       <span class="chip">${s.minutes} min</span>
                     </div>
                   `;
@@ -1877,8 +2471,11 @@
                   <div class="med-card" style="border-left-color:${c.color};">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                       <div>
-                        <div style="font-weight:800; font-size:1rem;">${c.id}. ${c.name} <span style="color:var(--text-secondary); font-weight:600;">(${c.sanskrit})</span></div>
-                        <div style="font-size:0.82rem; color:var(--text-secondary);">${c.ptName} • Mantra: <strong>${c.mantra}</strong> • ${getChakraFreq(c)} Hz</div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                          ${renderChakraIcon(c)}
+                          <div style="font-weight:800; font-size:1rem;">${c.id}. ${getChakraLabel(c)} <span style="color:var(--text-secondary); font-weight:600;">(${c.sanskrit})</span></div>
+                        </div>
+                        <div style="font-size:0.82rem; color:var(--text-secondary);">Mantra: <strong>${c.mantra}</strong> • ${getChakraFreq(c)} Hz</div>
                       </div>
                       <span class="chip chip-${st.status.toLowerCase()}">${st.status} • ${st.levelPct}%</span>
                     </div>
@@ -1909,9 +2506,9 @@
                 ${ordered.map((c) => `
                   <div class="nadi-node open-chakra-detail" data-chakra-id="${c.id}">
                     <div style="display:flex; align-items:center; gap:10px;">
-                      <span class="nadi-dot" style="background:${c.color};"></span>
+                      ${renderChakraIcon(c)}
                       <div>
-                        <strong>${c.id}. ${c.name}</strong> <span style="color:var(--text-secondary); font-size:0.82rem;">(${c.sanskrit} • ${c.location})</span>
+                        <strong>${c.id}. ${getChakraLabel(c)}</strong> <span style="color:var(--text-secondary); font-size:0.82rem;">(${c.sanskrit} • ${c.location})</span>
                         <div style="font-size:0.78rem; color:var(--text-secondary);">Mantra ${c.mantra} • ${getChakraFreq(c)} Hz • Elemento ${c.element}</div>
                       </div>
                     </div>
@@ -1934,7 +2531,7 @@
                 ${CHAKRAS_CATALOG.map((c) => `
                   <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:var(--bg-surface); border-radius:10px;">
                     <div>
-                      <strong>Etapa ${c.id}: ${c.name}</strong>
+                      <strong>Etapa ${c.id}: ${getChakraLabel(c)}</strong>
                       <div style="font-size:0.8rem; color:var(--text-secondary);">${c.summary}</div>
                     </div>
                     <button type="button" class="btn btn-sm open-chakra-detail" data-chakra-id="${c.id}">Ver</button>
@@ -2007,7 +2604,7 @@
                 return `
                   <div style="background:var(--bg-surface); padding:10px 12px; border-radius:10px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                      <strong>${c.name}</strong>
+                      <strong>${getChakraLabel(c)}</strong>
                       <div style="display:flex; gap:6px; align-items:center;">
                         <span style="font-size:0.78rem; color:var(--text-secondary);">${st.totalMinutes} MIN • ${st.totalSessions} SESSIONS</span>
                         <span class="chip chip-${st.status.toLowerCase()}">${st.status} • ${st.levelPct}%</span>
@@ -2107,7 +2704,7 @@
         const backdrop = document.getElementById("modalBackdrop");
         const titleEl = document.getElementById("modalTitle");
         const bodyEl = document.getElementById("modalBody");
-        titleEl.textContent = `${c.name} (${c.sanskrit})`;
+        titleEl.textContent = `${getChakraLabel(c)} (${c.sanskrit})`;
 
         function drawDetail() {
           const idx = state.affirmationIndexByChakra[c.id] % c.affirmations.length;
@@ -2170,13 +2767,14 @@
                 <strong>Reflexões anteriores</strong>
                 ${journalHistory.length ? journalHistory.map((entry) => `
                   <p style="font-size:0.82rem; color:var(--text-secondary); margin-top:8px;">
-                    <span>${escapeHTML(entry.date || "")}</span><br />
-                    ${escapeHTML(entry.text || "")}
+                            <span>${escapeHTML(entry.date || "")}</span><br />
+                            <span data-user-content>${escapeHTML(entry.text || "")}</span>
                   </p>
                 `).join("") : `<p style="font-size:0.82rem; color:var(--text-secondary); margin-top:6px;">Nenhuma reflexão salva ainda.</p>`}
               </div>
             </div>
           `;
+          localizeDOM(document.getElementById("modalPanel"));
 
           document.getElementById("prevAffBtn").onclick = () => {
             state.affirmationIndexByChakra[c.id] = (idx - 1 + c.affirmations.length) % c.affirmations.length;
@@ -2203,8 +2801,8 @@
             openSessionPlayer(c.id, 10, "guided");
           };
           document.getElementById("modalExportChakraBtn").onclick = () => {
-            const content = `${c.name} (${c.sanskrit})\nMantra: ${c.mantra} | Freq: ${getChakraFreq(c)} Hz\nResumo: ${c.summary}\n\nAfirmações:\n- ${c.affirmations.join("\n- ")}`;
-            downloadFile(`${c.name.toLowerCase().replace(/\s+/g, "-")}.txt`, content, "text/plain;charset=utf-8");
+            const content = localizeText(`${getChakraLabel(c)} (${c.sanskrit})\nMantra: ${c.mantra} | Freq: ${getChakraFreq(c)} Hz\nResumo: ${c.summary}\n\nAfirmações:\n- ${c.affirmations.join("\n- ")}`);
+            downloadFile(`${getChakraLabel(c).toLowerCase().replace(/\s+/g, "-")}.txt`, content, "text/plain;charset=utf-8");
             showToast("Guia do chakra exportado.");
           };
 
@@ -2257,7 +2855,9 @@
         const bodyEl = document.getElementById("modalBody");
         const modalPanel = document.getElementById("modalPanel");
 
-        titleEl.textContent = `Meditação • ${c.name}`;
+        titleEl.textContent = state.language === "en"
+          ? `Meditation • ${c.name}`
+          : `Meditação • ${c.ptName}`;
 
         let totalSec = Math.max(60, Number(minutes || 10) * 60);
         let remainingSec = totalSec;
@@ -2282,16 +2882,16 @@
         function updateBackgroundButton() {
           const button = document.getElementById("toggleMeditationSoundBtn");
           if (!button) return;
-          button.textContent = backgroundPausedByUser ? "Retomar frequência padrão" :
-            backgroundStarted ? "Pausar frequência padrão" : "Iniciar frequência padrão";
+          button.textContent = localizeText(backgroundPausedByUser ? "Retomar frequência padrão" :
+            backgroundStarted ? "Pausar frequência padrão" : "Iniciar frequência padrão");
         }
 
         function updateStepText() {
           const step = c.guidedSteps[stepIdx % c.guidedSteps.length];
           const phaseEl = document.getElementById("guidedPhaseLabel");
           const textEl = document.getElementById("guidedStepText");
-          if (phaseEl) phaseEl.textContent = `Etapa ${stepIdx + 1}/${c.guidedSteps.length}: ${step.phase}`;
-          if (textEl) textEl.textContent = step.text;
+          if (phaseEl) phaseEl.textContent = localizeText(`Etapa ${stepIdx + 1}/${c.guidedSteps.length}: ${step.phase}`);
+          if (textEl) textEl.textContent = localizeText(step.text);
         }
 
         bodyEl.innerHTML = `
@@ -2319,6 +2919,7 @@
             <button type="button" class="btn" id="finishSessionNowBtn">Concluir e Registrar (${minutes} min)</button>
           </div>
         `;
+        localizeDOM(document.getElementById("modalPanel"));
 
         updateStepText();
 
@@ -2372,7 +2973,7 @@
         toggleBtn.onclick = () => {
           if (!running) {
             running = true;
-            toggleBtn.textContent = "Pausar meditação guiada";
+            toggleBtn.textContent = localizeText("Pausar meditação guiada");
             playGuidedRecording();
             if (breathEl) breathEl.classList.add("expand");
 
@@ -2389,7 +2990,7 @@
 
               if (breathEl && remainingSec % 4 === 0) {
                 breathEl.classList.toggle("expand");
-                breathEl.textContent = breathEl.classList.contains("expand") ? "Inspire" : "Expire";
+                breathEl.textContent = localizeText(breathEl.classList.contains("expand") ? "Inspire" : "Expire");
               }
 
               const slot = Math.floor((totalSec - remainingSec) / 45);
@@ -2410,7 +3011,7 @@
           } else {
             running = false;
             remainingSec = Math.max(0, Math.ceil((endAt - Date.now()) / 1000)); // congela o tempo exato na pausa
-            toggleBtn.textContent = "Retomar meditação guiada";
+            toggleBtn.textContent = localizeText("Retomar meditação guiada");
             clearInterval(timerId);
             guidedRecording.pause();
             if (breathEl) breathEl.classList.remove("expand");
@@ -2460,6 +3061,7 @@
             <button type="submit" class="btn btn-primary">Calcular Equilíbrio dos Chakras</button>
           </form>
         `;
+        localizeDOM(document.getElementById("modalPanel"));
 
         document.getElementById("diagnosticForm").onsubmit = (e) => {
           e.preventDefault();
@@ -2532,7 +3134,7 @@
         if (shareBtn) {
           shareBtn.onclick = () => {
             const ch = getChakraById(getFocusChakraId());
-            const text = `${ch.ptName} — "${getDailyAffirmation(ch)}" (Mantra ${ch.mantra})`;
+            const text = localizeText(`${getChakraLabel(ch)} — "${getDailyAffirmation(ch)}" (Mantra ${ch.mantra})`);
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(text).then(() => showToast("Intenção copiada!")).catch(() => showToast(text));
             } else {
@@ -2611,6 +3213,10 @@
 
       // Ponto único de redesenho: cabeçalho → aba ativa → eventos → ajuste de layout.
       function renderApp() {
+        document.documentElement.lang = state.language === "en" ? "en" : "pt-BR";
+        document.title = state.language === "en"
+          ? "Chakra Sadhana — Practice & Energy Balance"
+          : "Chakra Sadhana — Prática & Equilíbrio Energético";
         updateHeader();
         document.querySelectorAll(".nav-btn").forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.tab === state.currentTab);
@@ -2624,6 +3230,7 @@
         else if (state.currentTab === "journey") container.innerHTML = renderJourneyView();
         else container.innerHTML = renderMeditationView();
 
+        localizeDOM(document.getElementById("appShell"));
         bindViewEvents();
         runAdaptivePipeline();
       }
@@ -2639,6 +3246,12 @@
       });
 
       document.getElementById("closeModalBtn").onclick = closeModal;
+      document.getElementById("languageToggleBtn").onclick = () => {
+        state.language = state.language === "en" ? "pt" : "en";
+        activeLanguage = state.language;
+        saveState(state);
+        renderApp();
+      };
       document.getElementById("themeToggleBtn").onclick = () => themeManager.toggle();
 
       // Acessibilidade: ESC fecha o modal (detalhes, quiz ou player)
@@ -2672,6 +3285,8 @@
             const parsed = JSON.parse(String(reader.result || "{}"));
             if (parsed && parsed.chakrasState) {
               state = { ...createDefaultState(), ...parsed };
+              state.language = parsed.language === "en" ? "en" : "pt";
+              activeLanguage = state.language;
               saveState(state);
               renderApp();
               showToast("Backup importado com sucesso.");
