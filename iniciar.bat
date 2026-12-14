@@ -1,93 +1,57 @@
 @echo off
 setlocal
-title Conversao HTML para APK
+title Gerar APK pelo GitHub Actions
 cd /d "%~dp0"
 
+set "REPO=rafael6barbosa/html-to-apk"
+set "WORKFLOW_URL=https://github.com/%REPO%/actions/workflows/build-apk.yml"
+
 echo ==========================================
-echo   Conversao do projeto para APK Android
+echo   Geracao do APK pelo GitHub Actions
 echo ==========================================
 echo.
 
-where node >nul 2>nul
+if not exist ".github\workflows\build-apk.yml" (
+    echo ERRO: O workflow .github\workflows\build-apk.yml nao foi encontrado.
+    goto :erro
+)
+
+if not exist ".git\config" (
+    echo ERRO: Esta pasta nao parece ser uma copia Git do projeto.
+    goto :erro
+)
+
+where gh >nul 2>nul
+if errorlevel 1 goto :manual
+
+gh auth status >nul 2>nul
+if errorlevel 1 goto :manual
+
+echo Iniciando o workflow de compilacao no GitHub...
+gh workflow run build-apk.yml --repo "%REPO%" --ref main
 if errorlevel 1 (
-    echo ERRO: Node.js nao foi encontrado. Instale o Node.js e tente novamente.
-    goto :erro
-)
-
-where npm >nul 2>nul
-if errorlevel 1 (
-    echo ERRO: npm nao foi encontrado. Reinstale o Node.js com o npm incluido.
-    goto :erro
-)
-
-where java >nul 2>nul
-if errorlevel 1 (
-    echo ERRO: Java nao foi encontrado. Instale um JDK compativel e tente novamente.
-    goto :erro
-)
-
-if not exist "package.json" (
-    echo ERRO: package.json nao foi encontrado. Execute este arquivo na pasta do projeto.
-    goto :erro
-)
-
-if not exist "package-lock.json" (
-    echo ERRO: package-lock.json nao foi encontrado.
-    goto :erro
-)
-
-if not exist "www\index.html" (
-    echo ERRO: www\index.html nao foi encontrado. Nao ha conteudo HTML para converter.
-    goto :erro
-)
-
-if not exist "android\gradlew.bat" (
-    echo ERRO: android\gradlew.bat nao foi encontrado.
-    goto :erro
-)
-
-if not exist "android\gradle\wrapper\gradle-wrapper.jar" (
-    echo ERRO: Gradle Wrapper incompleto. O arquivo gradle-wrapper.jar esta ausente.
-    goto :erro
-)
-
-if not exist "node_modules\.bin\cap.cmd" (
-    echo Dependencias do projeto ausentes. Instalando com npm ci...
-    call npm.cmd ci
-    if errorlevel 1 (
-        echo ERRO: Nao foi possivel instalar as dependencias do projeto.
-        goto :erro
-    )
+    echo Nao foi possivel iniciar pelo GitHub CLI. Abrindo a pagina para iniciar manualmente.
+    goto :manual
 )
 
 echo.
-echo Sincronizando o conteudo web com o projeto Android...
-call npx.cmd cap sync android
-if errorlevel 1 (
-    echo ERRO: A sincronizacao do Capacitor falhou.
-    goto :erro
-)
+echo Workflow iniciado. Abrindo a pagina para acompanhar e baixar o APK...
+start "" "%WORKFLOW_URL%"
+goto :sucesso
 
+:manual
+echo Node.js e Java nao precisam estar instalados neste computador.
+echo O GitHub Actions instala essas ferramentas e compila o APK na nuvem.
 echo.
-echo Compilando o APK Release...
-pushd "android"
-call gradlew.bat --no-daemon assembleRelease
-set "BUILD_RESULT=%ERRORLEVEL%"
-popd
-
-if not "%BUILD_RESULT%"=="0" (
-    echo ERRO: A compilacao Android falhou. Confira as mensagens acima.
-    goto :erro
-)
-
-if not exist "android\app\build\outputs\apk\release\*.apk" (
-    echo ERRO: A compilacao terminou, mas nenhum APK foi encontrado.
-    goto :erro
-)
-
+echo A pagina do workflow sera aberta. No GitHub, clique em:
+echo Actions, selecione "Build Android APK", "Run workflow" e confirme.
+echo Quando terminar, baixe o artifact "chakra-sadhana-apk" na execucao.
 echo.
-echo Conversao concluida com sucesso!
-echo APK gerado em: android\app\build\outputs\apk\release\
+echo URL: %WORKFLOW_URL%
+start "" "%WORKFLOW_URL%"
+goto :sucesso
+
+:sucesso
 echo.
 pause
 exit /b 0
