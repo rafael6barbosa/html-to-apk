@@ -32,7 +32,7 @@ if (namedIconFiles.size() > 1 || (namedIconFiles.isEmpty() && imageFiles.size() 
 def customLauncherIconFile = namedIconFiles ? namedIconFiles.first() : imageFiles ? imageFiles.first() : null
 def launcherIconResource = customLauncherIconFile ? '@drawable/ic_launcher_custom' : '@mipmap/ic_launcher'
 def launcherRoundIconResource = customLauncherIconFile ? '@drawable/ic_launcher_custom' : '@mipmap/ic_launcher_round'
-def generatedLauncherResDir = layout.buildDirectory.dir('generated/res/customLauncherIcon')
+def generatedLauncherResDir = layout.buildDirectory.dir('generated/res/customLauncherIcon').get().asFile
 def apkFileName = webEntryFile.name.replaceFirst(/(?i)\.html$/, '.apk')
 
 android {
@@ -73,7 +73,7 @@ def prepareCustomLauncherIcon = tasks.register('prepareCustomLauncherIcon') {
     outputs.dir(generatedLauncherResDir)
 
     doLast {
-        def iconResourceDir = new File(generatedLauncherResDir.get().asFile, 'drawable-nodpi')
+        def iconResourceDir = new File(generatedLauncherResDir, 'drawable-nodpi')
         if (iconResourceDir.exists()) {
             iconResourceDir.listFiles()
                 ?.findAll { it.name.startsWith('ic_launcher_custom.') }
