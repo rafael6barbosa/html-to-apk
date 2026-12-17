@@ -1781,8 +1781,31 @@
       }
 
       /** Baixa um arquivo gerado em memória (funciona offline, sem servidor). */
-      function downloadFile(filename, content, mime) {
+      async function downloadFile(filename, content, mime) {
         const url = URL.createObjectURL(new Blob([content], { type: mime }));
+
+        if (window.Capacitor?.isNativePlatform?.()) {
+          let exporter = window.Capacitor?.Plugins?.FileExporter;
+          if (!exporter && typeof window.Capacitor?.registerPlugin === "function") {
+            exporter = window.Capacitor.registerPlugin("FileExporter");
+          }
+          if (!exporter) {
+            URL.revokeObjectURL(url);
+            throw new Error("FileExporter plugin is unavailable.");
+          }
+
+          const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result).split(",", 2)[1] || "");
+            reader.onerror = () => reject(reader.error || new Error("Unable to read export data."));
+            reader.readAsDataURL(new Blob([content], { type: mime }));
+          });
+
+          URL.revokeObjectURL(url);
+          await exporter.export({ filename, data: base64, mime });
+          return;
+        }
+
         const a = document.createElement("a");
         a.href = url;
         a.download = filename;
