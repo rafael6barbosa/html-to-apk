@@ -2860,16 +2860,54 @@
         let totalSec = Math.max(60, Number(minutes || 10) * 60);
         let remainingSec = totalSec;
         let running = false;
+        let sessionStarted = false;
+        let guidedDurationSec = 0;
         let timerId = null;
         let stepIdx = 0;
         let backgroundStarted = false;
         let backgroundStartPromise = null;
         let backgroundPausedByUser = false;
         const guidedRecording = new Audio(CHAKRA_RECORDINGS[c.id]);
-        guidedRecording.preload = "none";
+        guidedRecording.preload = "metadata";
         guidedRecording.onerror = () => showToast("Não foi possível carregar a gravação da meditação.");
         let endAt = 0;        // instante (ms) em que a sessão termina — fonte da verdade do timer
         let lastStepSlot = 0; // janela de 45 s já usada para avançar a instrução guiada
+
+        guidedRecording.addEventListener("loadedmetadata", () => {
+          if (!Number.isFinite(guidedRecording.duration) || guidedRecording.duration <= 0) return;
+          guidedDurationSec = Math.max(1, Math.round(guidedRecording.duration));
+          if (!sessionStarted) {
+            totalSec = guidedDurationSec;
+            remainingSec = guidedDurationSec;
+            const timerEl = document.getElementById("playerTimer");
+            if (timerEl) timerEl.textContent = fmtTime(remainingSec);
+            const finishBtn = document.getElementById("finishSessionNowBtn");
+            if (finishBtn) finishBtn.textContent = localizeText(`Concluir e Registrar (${Math.max(1, Math.round(guidedDurationSec / 60))} min)`);
+          }
+        });
+
+        function getSessionMinutes() {
+          return guidedDurationSec > 0
+            ? Math.max(1, Math.round(guidedDurationSec / 60))
+            : minutes;
+        }
+
+        guidedRecording.addEventListener("ended", () => {
+          if (!running) return;
+          clearInterval(timerId);
+          running = false;
+          closeModal();
+          recordCompletedSession(c.id, getSessionMinutes(), mode);
+        });
+
+        async function waitForGuidedDuration() {
+          if (guidedDurationSec > 0) return;
+          await new Promise((resolve, reject) => {
+            guidedRecording.addEventListener("loadedmetadata", resolve, { once: true });
+            guidedRecording.addEventListener("error", reject, { once: true });
+          });
+          if (guidedDurationSec <= 0) throw new Error("Não foi possível identificar a duração da gravação.");
+        }
 
         function fmtTime(sec) {
           const m = String(Math.floor(sec / 60)).padStart(2, "0");
@@ -2968,8 +3006,19 @@
           updateBackgroundButton();
         };
 
-        toggleBtn.onclick = () => {
+        toggleBtn.onclick = async () => {
           if (!running) {
+            try {
+              await waitForGuidedDuration();
+            } catch (err) {
+              showToast(err.message || "Não foi possível carregar a gravação da meditação.");
+              return;
+            }
+            if (!sessionStarted) {
+              totalSec = guidedDurationSec;
+              remainingSec = guidedDurationSec;
+              sessionStarted = true;
+            }
             running = true;
             toggleBtn.textContent = localizeText("Pausar meditação guiada");
             playGuidedRecording();
@@ -3003,7 +3052,7 @@
                 clearInterval(timerId);
                 running = false;
                 closeModal();
-                recordCompletedSession(c.id, minutes, mode);
+                recordCompletedSession(c.id, getSessionMinutes(), mode);
               }
             }, 1000);
           } else {
@@ -3019,7 +3068,7 @@
         document.getElementById("finishSessionNowBtn").onclick = () => {
           clearInterval(timerId);
           closeModal();
-          recordCompletedSession(c.id, minutes, mode);
+          recordCompletedSession(c.id, getSessionMinutes(), mode);
         };
 
         modalPanel._cleanup = () => {
