@@ -3819,13 +3819,13 @@
       };
 
       const STANDARD_FREQUENCY_RECORDINGS = {
-        1: "files/nonenothingnowhere-396-hz-root-chakra-156263.mp3",
-        2: "files/nonenothingnowhere-417-hz-sacral-chakra-156264.mp3",
-        3: "files/nonenothingnowhere-528-hz-solar-plexus-156266.mp3",
-        4: "files/nonenothingnowhere-639-hz-heart-chakra-156267.mp3",
-        5: "files/nonenothingnowhere-741hz-throat-chakra-balancing-fostering-honest-expressions-157686.mp3",
-        6: "files/nonenothingnowhere-852hz-third-eye-awakening-unleashing-intuition-clairvoyance-157687.mp3",
-        7: "files/nonenothingnowhere-963hz-crown-chakra-healing-vibrational-harmonics-for-awakening-157688.mp3"
+        1: `${AUDIO_ASSET_BASE}nonenothingnowhere-396-hz-root-chakra-156263.mp3`,
+        2: `${AUDIO_ASSET_BASE}nonenothingnowhere-417-hz-sacral-chakra-156264.mp3`,
+        3: `${AUDIO_ASSET_BASE}nonenothingnowhere-528-hz-solar-plexus-156266.mp3`,
+        4: `${AUDIO_ASSET_BASE}nonenothingnowhere-639-hz-heart-chakra-156267.mp3`,
+        5: `${AUDIO_ASSET_BASE}nonenothingnowhere-741hz-throat-chakra-balancing-fostering-honest-expressions-157686.mp3`,
+        6: `${AUDIO_ASSET_BASE}nonenothingnowhere-852hz-third-eye-awakening-unleashing-intuition-clairvoyance-157687.mp3`,
+        7: `${AUDIO_ASSET_BASE}nonenothingnowhere-963hz-crown-chakra-healing-vibrational-harmonics-for-awakening-157688.mp3`
       };
 
       /* ============================================================
@@ -5065,10 +5065,7 @@
         function startBackgroundSound() {
           if (backgroundStartPromise) return backgroundStartPromise;
           if (!standardRecording.hasAttribute("src")) {
-            const source = STANDARD_FREQUENCY_RECORDINGS[c.id];
-            standardRecording.src = window.location.protocol === "file:"
-              ? `${AUDIO_ASSET_BASE}${source.replace(/^files\//, "")}`
-              : source;
+            standardRecording.src = STANDARD_FREQUENCY_RECORDINGS[c.id];
           }
           backgroundStartPromise = (async () => {
             try {
