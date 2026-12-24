@@ -113,7 +113,16 @@ Não edite manualmente arquivos Android gerados pela sincronização do Capacito
 
 ## 7. Assinatura e distribuição
 
-O build `release` em `android/app/build.gradle` usa `signingConfigs.debug`. Isso produz um APK instalável para testes, mas **não é uma configuração adequada para publicar na Google Play**. Para distribuição, configure uma chave de assinatura de release e proteja as credenciais (por exemplo, em GitHub Secrets); não versione arquivos de chave nem senhas.
+O build `release` em `android/app/build.gradle` usa `signingConfigs.debug` quando não há credenciais de assinatura. O workflow mantém essa chave de debug em cache no GitHub Actions, permitindo atualizações entre builds consecutivos. Essa configuração é adequada apenas para testes e não para publicar na Google Play.
+
+Para atualizações consistentes, configure uma chave de assinatura única nos GitHub Secrets:
+
+- `ANDROID_KEYSTORE_BASE64`: conteúdo Base64 do arquivo `.jks`/`.keystore`;
+- `ANDROID_KEYSTORE_PASSWORD`: senha do keystore;
+- `ANDROID_KEYSTORE_ALIAS`: alias da chave;
+- `ANDROID_KEYSTORE_KEY_PASSWORD`: senha da chave.
+
+O workflow usa `github.run_number` como `versionCode` e `1.0.<run_number>` como `versionName`, fazendo com que cada execução receba uma versão Android superior à anterior. A atualização por cima exige o mesmo `applicationId` e o mesmo certificado de assinatura. Chaves diferentes ou um `versionCode` não superior fazem o Android solicitar desinstalação ou rejeitar a atualização.
 
 ## 8. Diagnóstico rápido
 

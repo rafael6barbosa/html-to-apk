@@ -57,6 +57,8 @@ O APK gerado é normalmente chamado `chakra.apk` e fica dentro do artifact baixa
 2. Envie o arquivo atualizado para o GitHub.
 3. Execute o workflow novamente.
 
+O workflow incrementa automaticamente `versionCode` e `versionName` em cada execução. Ao instalar o novo APK sobre o existente, o Android fará uma atualização quando o pacote tiver o mesmo `applicationId` e a mesma assinatura digital.
+
 O script `scripts/prepare-web-entry.mjs` copia o único HTML principal de `www/` para `www/index.html`, que é o ponto de entrada esperado pelo Capacitor.
 
 Mantenha apenas um arquivo HTML principal em `www/`, além de `index.html`. Se houver vários HTMLs, a preparação será interrompida para evitar selecionar o arquivo errado.
@@ -80,7 +82,14 @@ O projeto aceita imagens `.png`, `.jpg`, `.jpeg` ou `.webp` em `www/`. Use `icon
 
 ### Assinatura e distribuição
 
-O build de release atual usa a configuração de assinatura de debug. Ele serve para testes e instalação, mas não é adequado para publicação na Google Play. Antes da distribuição pública, configure uma chave de release protegida e utilize GitHub Secrets ou outro mecanismo seguro para credenciais.
+Sem GitHub Secrets de assinatura, o build de release usa uma chave de debug armazenada no cache do GitHub Actions. Ela serve para testes e permite atualizações consecutivas pelos builds do workflow, mas não é adequada para publicação na Google Play. Para distribuição permanente, configure uma chave de release protegida como secrets:
+
+- `ANDROID_KEYSTORE_BASE64`: arquivo `.jks`/`.keystore` codificado em Base64;
+- `ANDROID_KEYSTORE_PASSWORD`;
+- `ANDROID_KEYSTORE_ALIAS`;
+- `ANDROID_KEYSTORE_KEY_PASSWORD`.
+
+Não instale outra versão criada com uma chave diferente sobre o aplicativo já instalado. Nesse caso, o Android exige desinstalar a versão anterior.
 
 ### Solução de problemas
 

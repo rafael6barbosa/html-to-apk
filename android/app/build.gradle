@@ -34,6 +34,17 @@ def launcherIconResource = customLauncherIconFile ? '@drawable/ic_launcher_custo
 def launcherRoundIconResource = customLauncherIconFile ? '@drawable/ic_launcher_custom' : '@mipmap/ic_launcher_round'
 def generatedLauncherResDir = layout.buildDirectory.dir('generated/res/customLauncherIcon').get().asFile
 def apkFileName = webEntryFile.name.replaceFirst(/(?i)\.html$/, '.apk')
+def appVersionCode = ((project.findProperty('appVersionCode') ?: System.getenv('APP_VERSION_CODE') ?: '1') as String).toInteger()
+def appVersionName = (project.findProperty('appVersionName') ?: System.getenv('APP_VERSION_NAME') ?: '1.0') as String
+def releaseStoreFile = System.getenv('ANDROID_KEYSTORE_FILE')
+def releaseStorePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+def releaseKeyAlias = System.getenv('ANDROID_KEYSTORE_ALIAS')
+def releaseKeyPassword = System.getenv('ANDROID_KEYSTORE_KEY_PASSWORD')
+def releaseSigningAvailable = releaseStoreFile &&
+    new File(releaseStoreFile).isFile() &&
+    releaseStorePassword &&
+    releaseKeyAlias &&
+    releaseKeyPassword
 
 android {
     namespace = "com.chakrasadhana.app"
@@ -44,8 +55,8 @@ android {
     defaultConfig {
         applicationId "com.chakrasadhana.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersionName
         manifestPlaceholders = [
             launcherIcon: launcherIconResource,
             launcherRoundIcon: launcherRoundIconResource
@@ -57,9 +68,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    if (releaseSigningAvailable) {
+        signingConfigs {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
     buildTypes {
         release {
-            signingConfig signingConfigs.debug
+            signingConfig (releaseSigningAvailable ? signingConfigs.release : signingConfigs.debug)
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
