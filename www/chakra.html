@@ -3042,6 +3042,7 @@
         ["Diagnóstico concluído e níveis atualizados!", "Check-in complete and levels updated!"],
         ["Desafio selecionado!", "Challenge selected!"],
         ["Backup JSON exportado.", "JSON backup exported."],
+        ["Erro ao exportar backup JSON.", "Error exporting JSON backup."],
         ["Backup importado com sucesso.", "Backup imported successfully."],
         ["Arquivo JSON inválido.", "Invalid JSON file."],
         ["Erro ao ler o arquivo JSON.", "Error reading the JSON file."],
@@ -4104,6 +4105,15 @@
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function encodeBase64UTF8(value) {
+        const bytes = new TextEncoder().encode(value);
+        let binary = "";
+        for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(offset, offset + 0x8000));
+        }
+        return btoa(binary);
       }
 
       /* ============================================================
@@ -5827,9 +5837,30 @@
         if (e.target.id === "modalBackdrop") closeModal();
       };
 
-      document.getElementById("exportJsonBtn").onclick = () => {
-        downloadFile(`chakra-sadhana-backup-${getTodayKey()}.json`, JSON.stringify(state, null, 2), "application/json");
-        showToast("Backup JSON exportado.");
+      document.getElementById("exportJsonBtn").onclick = async () => {
+        const filename = `chakra-sadhana-backup-${getTodayKey()}.json`;
+        const content = JSON.stringify(state, null, 2);
+        const capacitor = window.Capacitor;
+
+        try {
+          if (capacitor && typeof capacitor.isNativePlatform === "function" && capacitor.isNativePlatform()) {
+            const exporter = capacitor.Plugins && capacitor.Plugins.FileExporter;
+            if (!exporter || typeof exporter.export !== "function") {
+              throw new Error("FileExporter plugin is unavailable");
+            }
+            await exporter.export({
+              filename,
+              data: encodeBase64UTF8(content),
+              mime: "application/json"
+            });
+          } else {
+            downloadFile(filename, content, "application/json");
+          }
+          showToast("Backup JSON exportado.");
+        } catch (error) {
+          console.error("Unable to export JSON backup", error);
+          showToast("Erro ao exportar backup JSON.");
+        }
       };
 
       const fileInput = document.getElementById("importFileInput");
