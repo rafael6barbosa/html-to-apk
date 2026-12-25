@@ -4022,6 +4022,16 @@
         }
       ];
 
+      function getRandomReflectionIndex(previousIndex = null) {
+        const count = REFLECTIONS.length;
+        if (count <= 1) return 0;
+        if (!Number.isInteger(previousIndex)) return Math.floor(Math.random() * count);
+
+        const currentIndex = ((previousIndex % count) + count) % count;
+        const offset = 1 + Math.floor(Math.random() * (count - 1));
+        return (currentIndex + offset) % count;
+      }
+
       // Ãudios hospedados na mesma pasta do repositório, para funcionar também em WebViews de APK.
       const AUDIO_ASSET_BASE = "https://raw.githubusercontent.com/rafael6barbosa/chakra-sadhana-app/main/files/";
       const SOUNDTRACKS = [
@@ -4134,7 +4144,7 @@
           journalEntries: [],
           affirmationIndexByChakra: {},
           affirmedPhrasesByChakra: {},
-          quoteIndex: 0,
+          quoteIndex: getRandomReflectionIndex(),
           settings: {}
         };
       }
@@ -5218,6 +5228,7 @@
           const completedMinutes = getSessionMinutes();
           const modalSize = modalPanel.getBoundingClientRect();
           clearAllModalTimers();
+          state.quoteIndex = getRandomReflectionIndex(state.quoteIndex);
           recordCompletedSession(c.id, completedMinutes, mode);
           openMeditationReflectionModal(modalSize);
         }
@@ -5681,7 +5692,7 @@
         const quoteCard = document.getElementById("quoteCard");
         if (quoteCard) {
           quoteCard.onclick = () => {
-            state.quoteIndex = (state.quoteIndex + 1) % REFLECTIONS.length;
+            state.quoteIndex = getRandomReflectionIndex(state.quoteIndex);
             saveState(state);
             renderApp();
           };
