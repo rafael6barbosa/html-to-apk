@@ -7043,7 +7043,7 @@
                 `Melhor sequência: ${mastery.metricas.melhorSequencia} dias`,
                 nextProgress
               ],
-              iconSrc: `${ICON_ASSET_BASE}${getMasteryIconFile(mastery.current)}`,
+              iconSrc: `icones/${getMasteryIconFile(mastery.current)}`,
               filename: "minha-maestria-chakra-sadhana.jpg"
             }).catch(() => showToast("Não foi possível compartilhar a maestria."));
           };
@@ -7065,7 +7065,7 @@
               title: badge[1],
               subtitle: `Conquista desbloqueada · ${mastery.current.titulo}`,
               lines: [`${state.displayName ? state.displayName + " · " : ""}${computeTotalSessions()} sessões concluídas`, `${computeTotalMinutes()} minutos de prática`],
-              iconSrc: `${ICON_ASSET_BASE}${badge[2]}`,
+              iconSrc: `icones/${badge[2]}`,
               filename: `conquista-${badgeId}.jpg`
             }).catch(() => showToast("Não foi possível compartilhar a conquista."));
           };
