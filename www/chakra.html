@@ -1109,6 +1109,20 @@
       flex-wrap: wrap;
     }
 
+    .header-config-btn {
+      width: 34px;
+      min-width: 34px;
+      padding: 6px !important;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    .settings-icon {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
     .energy-badge {
       padding: 6px 10px;
       border-radius: var(--radius-pill);
@@ -2042,6 +2056,13 @@
       .header-actions .energy-badge {
         padding: 4px 7px;
         font-size: 0.72rem;
+      }
+
+      .header-config-btn {
+        width: 34px;
+        min-width: 34px;
+        height: 34px;
+        padding: 6px !important;
       }
 
       .bottom-nav {
@@ -3170,6 +3191,24 @@
         align-items: stretch;
       }
 
+      .home-rituals .section-heading {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .home-rituals .segmented-control {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .home-rituals .segmented-control button {
+        width: 100%;
+        min-height: 38px;
+        padding-inline: 8px;
+        text-align: center;
+      }
+
       .med-card-controls {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -3270,7 +3309,12 @@
         <button type="button" class="btn btn-sm theme-toggle" id="themeToggleBtn" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">
           <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
         </button>
-        <button type="button" class="btn btn-sm" id="configTabBtn" data-tab="config">Configuração</button>
+        <button type="button" class="btn btn-sm header-config-btn" id="configTabBtn" data-tab="config" title="Configuração" aria-label="Configuração">
+          <svg class="settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.42 1.42-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V19.5h-2v-.08a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06-1.42-1.42.06-.06A1.65 1.65 0 0 0 9.6 15a1.65 1.65 0 0 0-1.51-1H8v-2h.09A1.65 1.65 0 0 0 9.6 11a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.42-1.42.06.06A1.65 1.65 0 0 0 12.51 8a1.65 1.65 0 0 0 1-1.51V6.4h2v.09A1.65 1.65 0 0 0 16.51 8a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.42 1.42-.06.06A1.65 1.65 0 0 0 19.42 11a1.65 1.65 0 0 0 1.51 1h.09v2h-.09A1.65 1.65 0 0 0 19.4 15Z"/>
+          </svg>
+        </button>
         <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
       </div>
     </header>
@@ -3992,7 +4036,8 @@
       }
 
       function normalizeUiCase(value) {
-        return toSentenceCase(localizeText(value));
+        const localized = localizeText(value);
+        return activeLanguage === "en" ? String(localized).trimStart() : toSentenceCase(localized);
       }
 
       function localizeDOM(root) {
@@ -4432,6 +4477,14 @@
         return `<img class="chakra-icon" src="${ICON_ASSET_BASE}chakra_${chakra.id}.svg" onerror="this.onerror=null;this.src='icones/chakra_${chakra.id}.svg'" alt="" aria-hidden="true" loading="lazy" decoding="async" />`;
       }
 
+      function getMasteryIconFile(level) {
+        return `${String(level.nivel).padStart(2, "0")}-${level.id}.svg`;
+      }
+
+      function renderJourneyAssetIcon(file, alt = "") {
+        return `<img src="${ICON_ASSET_BASE}${file}" onerror="this.onerror=null;this.src='icones/${file}'" alt="${alt}" loading="lazy" decoding="async" />`;
+      }
+
       // Rituais por turno. Para criar um novo: { id único, title, desc } — o id é a chave gravada no histórico.
       const RITUALS_TEMPLATES = {
         morning: [
@@ -4515,6 +4568,67 @@
             { day: 28, title: "Revisite o Coronário", practice: "Faça uma meditação silenciosa e observe o que mudou em sua relação com a prática.", prompt: "Que aprendizado quero preservar?" },
             { day: 29, title: "Reconheça seu percurso", practice: "Leia suas anotações do mês e escolha um momento que gostaria de lembrar.", prompt: "Que mudança percebi na minha rotina ou atenção?" },
             { day: 30, title: "Feche o ciclo e escolha o próximo passo", practice: "Faça uma prática de 10 a 15 minutos e defina uma frequência sustentável para continuar.", prompt: "Qual será meu próximo compromisso possível comigo?" }
+          ]
+        }
+      ];
+
+      const LEARNING_PATH_WEEKS_EN = [
+        {
+          week: "WEEK 1", range: "Days 1–7", title: "Presence and grounding",
+          focus: "Practice foundations + Root and Sacral chakras",
+          desc: "Set a sustainable pace and notice your sense of safety, body, and emotions without pressure.",
+          days: [
+            { day: 1, title: "Set your intention", practice: "Choose a quiet time and practice natural breathing for 10 minutes.", prompt: "What do I hope to cultivate over these 30 days?" },
+            { day: 2, title: "Arrive in your body", practice: "Move slowly through a body scan from your feet to your face, releasing any tension you notice.", prompt: "What signals from my body do I tend to ignore?" },
+            { day: 3, title: "Find support", practice: "Sit with your feet on the floor. Notice your connection with the ground for a few minutes.", prompt: "What helps me feel steady today?" },
+            { day: 4, title: "Root: routine and safety", practice: "Practice a Root chakra meditation and notice your breathing in your lower abdomen.", prompt: "What small habit could make my day feel steadier?" },
+            { day: 5, title: "Sacral: welcome your sensations", practice: "Notice the sensations and emotions that arise, naming them without trying to change them.", prompt: "What am I feeling right now?" },
+            { day: 6, title: "Fluid breathing", practice: "Breathe comfortably in and out, letting your abdomen relax with each cycle.", prompt: "Where can I make room for more ease?" },
+            { day: 7, title: "Integrate the first week", practice: "Repeat the practice that helped you most and take two minutes to write.", prompt: "What would I like to carry into next week?" }
+          ]
+        },
+        {
+          week: "WEEK 2", range: "Days 8–14", title: "Intention and compassion",
+          focus: "Solar Plexus and Heart chakras",
+          desc: "Balance action with care: choose small steps and notice how you relate to yourself.",
+          days: [
+            { day: 8, title: "Solar Plexus: choose one step", practice: "Meditate for 10 minutes and choose one simple action for today when you finish.", prompt: "What step is within my reach right now?" },
+            { day: 9, title: "Attention and focus", practice: "Follow your breath for five cycles; when your attention wanders, gently return.", prompt: "What tends to distract my attention?" },
+            { day: 10, title: "Consistency without pressure", practice: "Keep your practice short, even on a busy day; prioritize being present.", prompt: "How can I make consistency easier?" },
+            { day: 11, title: "Heart: breathe with space", practice: "Notice the movement of your chest as you breathe, without forcing a particular feeling.", prompt: "What do I need to welcome with more kindness?" },
+            { day: 12, title: "Recognize what supports you", practice: "Complete a short meditation and recall three specific things you feel grateful for.", prompt: "Who or what supports me?" },
+            { day: 13, title: "Care and boundaries", practice: "Before an important response, pause and notice what you need.", prompt: "What healthy boundary deserves my attention?" },
+            { day: 14, title: "Integrate action and care", practice: "Practice with a focus on the Solar Plexus and Heart chakras, alternating attention and breathing.", prompt: "How can I take action while still respecting myself?" }
+          ]
+        },
+        {
+          week: "WEEK 3", range: "Days 15–21", title: "Expression and clarity",
+          focus: "Throat and Third Eye chakras",
+          desc: "Practice listening, mindful expression, and observing your thoughts with curiosity.",
+          days: [
+            { day: 15, title: "Listen before responding", practice: "Bring mindful attention to one conversation today without preparing your reply while listening.", prompt: "What do I notice when I listen without interrupting?" },
+            { day: 16, title: "Throat: authentic expression", practice: "Meditate with attention on your throat and notice your voice and breathing without effort.", prompt: "What do I need to communicate clearly?" },
+            { day: 17, title: "Speak with intention", practice: "Before a conversation, take three breaths and choose how you would like to express yourself.", prompt: "Do my words reflect what I consider important?" },
+            { day: 18, title: "Third Eye: calm attention", practice: "Rest your gaze or close your eyes and watch thoughts pass without following them.", prompt: "What thought needs my attention without requiring an immediate answer?" },
+            { day: 19, title: "Notice patterns", practice: "During meditation, notice when your mind wanders and return to your point of focus.", prompt: "What thought pattern did I notice today?" },
+            { day: 20, title: "Intuition and evidence", practice: "Write down a current decision, separating what you know from what you are assuming.", prompt: "What information do I still need to consider?" },
+            { day: 21, title: "Integrate voice and vision", practice: "Complete a short practice and revisit an intention you would like to express more clearly.", prompt: "What do I understand better after these three weeks?" }
+          ]
+        },
+        {
+          week: "WEEK 4", range: "Days 22–30", title: "Integration and continuity",
+          focus: "Crown chakra + review of all seven centers",
+          desc: "Gather what you have learned, recognize your own pace, and plan a realistic way to continue.",
+          days: [
+            { day: 22, title: "Crown: make room for silence", practice: "Sit for 10 minutes and let your breathing follow its natural rhythm.", prompt: "What do I notice when I do not try to fill the silence?" },
+            { day: 23, title: "Expansive presence", practice: "Notice sounds, sensations, and breathing, shifting your attention without clinging to any one of them.", prompt: "What can I notice when I widen my attention?" },
+            { day: 24, title: "Scan the seven chakras", practice: "Move your attention from the Root chakra to the Crown, pausing briefly at each area.", prompt: "Where was it easiest to stay present?" },
+            { day: 25, title: "Revisit Root and Sacral", practice: "Choose one of these two focuses and repeat the first-week practice that worked best for you.", prompt: "What support or emotion can I recognize more clearly now?" },
+            { day: 26, title: "Revisit Solar Plexus and Heart", practice: "Pair a simple intention with a few minutes of mindful breathing.", prompt: "How can I balance my goals with caring for myself?" },
+            { day: 27, title: "Revisit Throat and Third Eye", practice: "Practice inner listening and notice your thoughts before choosing a response.", prompt: "What would I like to express or understand more clearly?" },
+            { day: 28, title: "Revisit the Crown", practice: "Complete a quiet meditation and notice what has changed in your relationship with the practice.", prompt: "What learning would I like to keep?" },
+            { day: 29, title: "Recognize your journey", practice: "Read your notes from the month and choose a moment you would like to remember.", prompt: "What change have I noticed in my routine or attention?" },
+            { day: 30, title: "Close the cycle and choose your next step", practice: "Practice for 10 to 15 minutes and choose a sustainable rhythm to continue.", prompt: "What is one realistic commitment I can make to myself next?" }
           ]
         }
       ];
@@ -4734,6 +4848,38 @@
         return btoa(binary);
       }
 
+      async function blobToBase64(blob) {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        let binary = "";
+        for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(offset, offset + 0x8000));
+        }
+        return btoa(binary);
+      }
+
+      function isNativeApp() {
+        const capacitor = window.Capacitor;
+        return !!(
+          capacitor &&
+          typeof capacitor.isNativePlatform === "function" &&
+          capacitor.isNativePlatform()
+        );
+      }
+
+      async function exportFileNative(filename, content, mime) {
+        const exporter = window.Capacitor &&
+          window.Capacitor.Plugins &&
+          window.Capacitor.Plugins.FileExporter;
+        if (!exporter || typeof exporter.export !== "function") {
+          throw new Error("FileExporter plugin is unavailable");
+        }
+
+        const data = typeof content === "string"
+          ? encodeBase64UTF8(content)
+          : await blobToBase64(content);
+        await exporter.export({ filename, data, mime });
+      }
+
       async function createShareCard({ title, subtitle, lines, iconSrc, filename }) {
         const canvas = document.createElement("canvas");
         canvas.width = 1080;
@@ -4787,6 +4933,17 @@
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
         if (!blob) throw new Error("Não foi possível gerar a imagem.");
         const file = new File([blob], filename || "chakra-sadhana.jpg", { type: "image/jpeg" });
+        if (isNativeApp()) {
+          try {
+            await exportFileNative(file.name, blob, "image/jpeg");
+            showToast("Imagem exportada.");
+            return;
+          } catch (error) {
+            console.error("Unable to export JPG image", error);
+            showToast("Não foi possível exportar a imagem.");
+            return;
+          }
+        }
         if (navigator.share) {
           try {
             await navigator.share({ title, text: subtitle, files: [file] });
@@ -4952,6 +5109,22 @@
         { nivel: 7, id: "mestre", titulo: "Mestre", cor: "#9575CD", metas: { minutos: 2400, sessoes: 280, sequenciaDias: 60 } }
       ];
 
+      const MASTERY_LEVEL_TITLES_EN = {
+        buscador: "Seeker",
+        novico: "Novice",
+        discipulo: "Disciple",
+        iniciado: "Initiate",
+        sabio: "Sage",
+        guru: "Guru",
+        mestre: "Master"
+      };
+
+      function getMasteryTitle(level) {
+        return state.language === "en"
+          ? MASTERY_LEVEL_TITLES_EN[level.id]
+          : level.titulo;
+      }
+
       function calcularProgressoMaestria(badge, metricas) {
         const { minutos, sessoes, melhorSequencia } = metricas;
         const { minutos: metaMin, sessoes: metaSess, sequenciaDias: metaSeq } = badge.metas;
@@ -5072,6 +5245,7 @@
         const subEl = document.getElementById("greetingSub");
         const badgeEl = document.getElementById("globalEnergyBadge");
         const languageBtn = document.getElementById("languageToggleBtn");
+        const configBtn = document.getElementById("configTabBtn");
 
         const displayName = String(state.displayName || "").trim();
         if (greetingEl) greetingEl.textContent = displayName ? `${periodLabel}, ${displayName}` : "Chakra Sadhana";
@@ -5081,6 +5255,11 @@
           languageBtn.textContent = state.language === "en" ? "Pt" : "En";
           languageBtn.title = state.language === "en" ? "Change language to Portuguese" : "Mudar idioma para inglês";
           languageBtn.setAttribute("aria-label", languageBtn.title);
+        }
+        if (configBtn) {
+          const configLabel = state.language === "en" ? "Settings" : "Configuração";
+          configBtn.title = configLabel;
+          configBtn.setAttribute("aria-label", configLabel);
         }
       }
 
@@ -5720,14 +5899,23 @@
         const awakenedCount = Object.values(state.chakrasState).filter((c) => c.status === "AWAKENED").length;
         const activeOrAwakened = Object.values(state.chakrasState).filter((c) => c.levelPct >= 40).length;
 
-        const badges = [
-          { id: "primeiro-passo", title: "Primeiro passo", desc: "Conclua sua primeira sessão", current: Math.min(1, totalSess), target: 1, icon: "01-primeiro-passo.svg" },
-          { id: "sadhaka-7-dias", title: "Sadhaka por 7 dias", desc: "Mantenha uma sequência de 7 dias", current: Math.min(7, state.currentStreak), target: 7, icon: "02-sadhaka-7-dias.svg" },
-          { id: "mestre-da-sadhana", title: "Mestre da sadhana", desc: "Pratique em 30 dias do mês", current: Math.min(30, Object.keys(state.dailyMinutes).length), target: 30, icon: "03-mestre-da-sadhana.svg" },
-          { id: "centuriao-zen", title: "Centurião zen", desc: "Acumule 100 minutos de prática", current: Math.min(100, totalMin), target: 100, icon: "04-centuriao-zen.svg" },
-          { id: "harmonia-7-chakras", title: "Harmonia dos 7 chakras", desc: "Pratique todos os sete centros", current: activeOrAwakened, target: 7, icon: "05-harmonia-7-chakras.svg" },
-          { id: "autoconhecimento", title: "Autoconhecimento", desc: "Conclua o diagnóstico dos chakras", current: state.quizCompleted ? 1 : 0, target: 1, icon: "06-autoconhecimento.svg" }
-        ];
+        const badges = state.language === "en"
+          ? [
+              { id: "primeiro-passo", title: "First step", desc: "Complete your first session", current: Math.min(1, totalSess), target: 1, icon: "01-primeiro-passo.svg" },
+              { id: "sadhaka-7-dias", title: "Sadhaka for 7 days", desc: "Maintain a 7-day streak", current: Math.min(7, state.currentStreak), target: 7, icon: "02-sadhaka-7-dias.svg" },
+              { id: "mestre-da-sadhana", title: "Sadhana master", desc: "Practice on 30 days in the month", current: Math.min(30, Object.keys(state.dailyMinutes).length), target: 30, icon: "03-mestre-da-sadhana.svg" },
+              { id: "centuriao-zen", title: "Zen centurion", desc: "Accumulate 100 practice minutes", current: Math.min(100, totalMin), target: 100, icon: "04-centuriao-zen.svg" },
+              { id: "harmonia-7-chakras", title: "Harmony of the 7 chakras", desc: "Practice all seven centers", current: activeOrAwakened, target: 7, icon: "05-harmonia-7-chakras.svg" },
+              { id: "autoconhecimento", title: "Self-knowledge", desc: "Complete the chakra check-in", current: state.quizCompleted ? 1 : 0, target: 1, icon: "06-autoconhecimento.svg" }
+            ]
+          : [
+              { id: "primeiro-passo", title: "Primeiro passo", desc: "Conclua sua primeira sessão", current: Math.min(1, totalSess), target: 1, icon: "01-primeiro-passo.svg" },
+              { id: "sadhaka-7-dias", title: "Sadhaka por 7 dias", desc: "Mantenha uma sequência de 7 dias", current: Math.min(7, state.currentStreak), target: 7, icon: "02-sadhaka-7-dias.svg" },
+              { id: "mestre-da-sadhana", title: "Mestre da sadhana", desc: "Pratique em 30 dias do mês", current: Math.min(30, Object.keys(state.dailyMinutes).length), target: 30, icon: "03-mestre-da-sadhana.svg" },
+              { id: "centuriao-zen", title: "Centurião zen", desc: "Acumule 100 minutos de prática", current: Math.min(100, totalMin), target: 100, icon: "04-centuriao-zen.svg" },
+              { id: "harmonia-7-chakras", title: "Harmonia dos 7 chakras", desc: "Pratique todos os sete centros", current: activeOrAwakened, target: 7, icon: "05-harmonia-7-chakras.svg" },
+              { id: "autoconhecimento", title: "Autoconhecimento", desc: "Conclua o diagnóstico dos chakras", current: state.quizCompleted ? 1 : 0, target: 1, icon: "06-autoconhecimento.svg" }
+            ];
         const unlockedCount = badges.filter((b) => b.current >= b.target).length;
 
         const now = new Date();
@@ -5740,6 +5928,7 @@
           const isToday = dayNum === now.getDate();
           return `<div class="heat-cell ${cls} ${isToday ? "today-cell" : ""}" title="Dia ${dayNum}: ${mins} min"><div>${dayNum}</div><div style="font-size:0.65rem; color:var(--text-secondary);">${mins > 0 ? mins + "m" : "-"}</div></div>`;
         }).join("");
+        const learningWeeks = state.language === "en" ? LEARNING_PATH_WEEKS_EN : LEARNING_PATH_WEEKS;
 
         return `
           <section class="page-intro">
@@ -5762,33 +5951,37 @@
           <div class="journey-feature-grid">
           ${(() => {
             const mastery = getMasteryData();
+            const currentMasteryTitle = getMasteryTitle(mastery.current);
             const nextText = mastery.next
-              ? `${mastery.metricas.minutos}/${mastery.next.metas.minutos} min · ${mastery.metricas.sessoes}/${mastery.next.metas.sessoes} sessões · ${mastery.metricas.melhorSequencia}/${mastery.next.metas.sequenciaDias} dias`
-              : "Todas as metas de maestria concluídas";
+              ? state.language === "en"
+                ? `${mastery.metricas.minutos}/${mastery.next.metas.minutos} min · ${mastery.metricas.sessoes}/${mastery.next.metas.sessoes} sessions · ${mastery.metricas.melhorSequencia}/${mastery.next.metas.sequenciaDias} days`
+                : `${mastery.metricas.minutos}/${mastery.next.metas.minutos} min · ${mastery.metricas.sessoes}/${mastery.next.metas.sessoes} sessões · ${mastery.metricas.melhorSequencia}/${mastery.next.metas.sequenciaDias} dias`
+              : state.language === "en" ? "All mastery goals completed" : "Todas as metas de maestria concluídas";
             return `
               <section class="mastery-card">
                 <div class="mastery-heading">
                   <div>
-                    <h2 class="section-title">Score de Maestria</h2>
-                    <strong style="color:${mastery.current.cor};">${mastery.current.titulo}</strong>
+                    <h2 class="section-title" data-preserve-case>${state.language === "en" ? "Mastery Score" : "Score de Maestria"}</h2>
+                    <strong style="color:${mastery.current.cor};" data-preserve-case>${currentMasteryTitle}</strong>
                   </div>
                   <div class="mastery-heading-actions">
                     <button type="button" class="btn btn-sm" id="shareMasteryBtn">
                       <svg class="share-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg>
                       Compartilhar
                     </button>
-                    <img src="icones/0${mastery.current.nivel}-${mastery.current.id}.svg" alt="Nível ${mastery.current.titulo}" />
+                    ${renderJourneyAssetIcon(getMasteryIconFile(mastery.current), state.language === "en" ? `Level ${currentMasteryTitle}` : `Nível ${currentMasteryTitle}`)}
                   </div>
                 </div>
                 <div class="progress-track"><div class="progress-fill" style="width:${mastery.nextProgress}%; background:${mastery.current.cor};"></div></div>
-                <p class="section-desc" style="margin-top:8px;">${nextText}</p>
+                <p class="section-desc" style="margin-top:8px;" data-preserve-case>${nextText}</p>
                 <div class="badge-grid" style="margin-top:12px;">
                   ${MASTERY_LEVELS.map((level) => {
                     const progress = calcularProgressoMaestria(level, mastery.metricas);
+                    const masteryTitle = getMasteryTitle(level);
                     return `
                       <div class="badge-card ${progress.desbloqueado ? "" : "locked"}">
-                        <img src="icones/${progress.desbloqueado ? `0${level.nivel}-${level.id}.svg` : "locked-overlay.svg"}" alt="${level.titulo}" />
-                        <strong style="color:${level.cor};">${level.titulo}</strong>
+                        ${renderJourneyAssetIcon(progress.desbloqueado ? getMasteryIconFile(level) : "locked-overlay.svg", masteryTitle)}
+                        <strong style="color:${level.cor};" data-preserve-case>${masteryTitle}</strong>
                         <span class="chip">${progress.percentual}%</span>
                       </div>
                     `;
@@ -5806,7 +5999,7 @@
                 const done = b.current >= b.target;
                 return `
                   <div class="badge-card ${done ? "" : "locked"}">
-                    <img src="icones/${done ? b.icon : "locked-overlay.svg"}" alt="${done ? b.title : "Conquista bloqueada"}" />
+                    ${renderJourneyAssetIcon(done ? b.icon : "locked-overlay.svg", done ? b.title : "Conquista bloqueada")}
                     <strong>${b.title}</strong>
                     <p>${b.desc}</p>
                     <span class="chip ${done ? "chip-awakened" : ""}">${done ? "Concluída" : `${b.current}/${b.target}`}</span>
@@ -5876,11 +6069,13 @@
           </section>
 
           <section class="card">
-            <h2 class="section-title">Trilha de aprendizado · 30 dias</h2>
-            <p class="section-desc">Um roteiro flexível: reserve cerca de 10 minutos por dia para a prática e mais alguns minutos para a reflexão. Ajuste o ritmo conforme sua rotina.</p>
-            <div class="grid-auto learning-path-grid">
-              ${LEARNING_PATH_WEEKS.map((w, index) => `
-                <details class="learning-week" ${index === 0 ? "open" : ""}>
+            <h2 class="section-title" data-preserve-case>${state.language === "en" ? "30-Day Learning Path" : "Trilha de aprendizado · 30 dias"}</h2>
+            <p class="section-desc" data-preserve-case>${state.language === "en"
+              ? "A flexible guide: set aside about 10 minutes each day for practice and a few more for reflection. Adjust the pace to fit your routine."
+              : "Um roteiro flexível: reserve cerca de 10 minutos por dia para a prática e mais alguns minutos para a reflexão. Ajuste o ritmo conforme sua rotina."}</p>
+            <div class="grid-auto learning-path-grid" data-preserve-case>
+              ${learningWeeks.map((w) => `
+                <details class="learning-week">
                   <summary>
                     <div class="learning-week-heading">
                       <div>
@@ -5895,11 +6090,11 @@
                     ${w.days.map((day) => `
                       <li class="learning-day">
                         <div class="learning-day-heading">
-                          <span class="learning-day-number">Dia ${day.day}</span>
+                          <span class="learning-day-number">${state.language === "en" ? "Day" : "Dia"} ${day.day}</span>
                           <strong>${day.title}</strong>
                         </div>
                         <p>${day.practice}</p>
-                        <small>Para refletir: ${day.prompt}</small>
+                        <small>${state.language === "en" ? "Reflect:" : "Para refletir:"} ${day.prompt}</small>
                       </li>
                     `).join("")}
                   </ol>
@@ -5924,24 +6119,47 @@
 
       function renderConfigView() {
         const name = escapeHTML(state.displayName || "");
+        const copy = state.language === "en"
+          ? {
+              title: "Settings",
+              intro: "Personalize your experience and manage app data.",
+              nameTitle: "What would you like to be called?",
+              namePlaceholder: "Your name",
+              saveName: "Save name",
+              dataTitle: "Data",
+              dataDesc: "Export or restore your entire journey, achievements, and settings.",
+              exportData: "Export JSON Data",
+              importData: "Import JSON Data"
+            }
+          : {
+              title: "Configuração",
+              intro: "Personalize sua experiência e gerencie os dados do aplicativo.",
+              nameTitle: "Como você gostaria de ser chamado?",
+              namePlaceholder: "Seu nome",
+              saveName: "Salvar nome",
+              dataTitle: "Dados",
+              dataDesc: "Exporte ou restaure toda sua jornada, conquistas e configurações.",
+              exportData: "Exportar Dados JSON",
+              importData: "Importar Dados JSON"
+            };
         return `
           <section class="page-intro">
-            <h1>Configuração</h1>
-            <p>Personalize sua experiência e gerencie os dados do aplicativo.</p>
+            <h1 data-preserve-case>${copy.title}</h1>
+            <p data-preserve-case>${copy.intro}</p>
           </section>
           <section class="card">
-            <h2 class="section-title">Como você gostaria de ser chamado?</h2>
+            <h2 class="section-title" data-preserve-case>${copy.nameTitle}</h2>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <input type="text" id="displayNameInput" value="${name}" maxlength="40" placeholder="Seu nome" style="flex:1; min-width:220px;" />
-              <button type="button" class="btn btn-primary" id="saveDisplayNameBtn">Salvar nome</button>
+              <input type="text" id="displayNameInput" value="${name}" maxlength="40" placeholder="${copy.namePlaceholder}" style="flex:1; min-width:220px;" />
+              <button type="button" class="btn btn-primary" id="saveDisplayNameBtn" data-preserve-case>${copy.saveName}</button>
             </div>
           </section>
           <section class="card">
-            <h2 class="section-title">Dados</h2>
-            <p class="section-desc">Exporte ou restaure toda sua jornada, conquistas e configurações.</p>
+            <h2 class="section-title" data-preserve-case>${copy.dataTitle}</h2>
+            <p class="section-desc" data-preserve-case>${copy.dataDesc}</p>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" id="exportJsonBtn">Exportar Dados JSON</button>
-              <button type="button" class="btn" id="importJsonBtn">Importar Dados JSON</button>
+              <button type="button" class="btn btn-primary" id="exportJsonBtn" data-preserve-case>${copy.exportData}</button>
+              <button type="button" class="btn" id="importJsonBtn" data-preserve-case>${copy.importData}</button>
             </div>
           </section>
           ${renderAttributionView(true)}
@@ -6825,7 +7043,7 @@
                 `Melhor sequência: ${mastery.metricas.melhorSequencia} dias`,
                 nextProgress
               ],
-              iconSrc: `icones/0${mastery.current.nivel}-${mastery.current.id}.svg`,
+              iconSrc: `${ICON_ASSET_BASE}${getMasteryIconFile(mastery.current)}`,
               filename: "minha-maestria-chakra-sadhana.jpg"
             }).catch(() => showToast("Não foi possível compartilhar a maestria."));
           };
@@ -6847,7 +7065,7 @@
               title: badge[1],
               subtitle: `Conquista desbloqueada · ${mastery.current.titulo}`,
               lines: [`${state.displayName ? state.displayName + " · " : ""}${computeTotalSessions()} sessões concluídas`, `${computeTotalMinutes()} minutos de prática`],
-              iconSrc: `icones/${badge[2]}`,
+              iconSrc: `${ICON_ASSET_BASE}${badge[2]}`,
               filename: `conquista-${badgeId}.jpg`
             }).catch(() => showToast("Não foi possível compartilhar a conquista."));
           };
